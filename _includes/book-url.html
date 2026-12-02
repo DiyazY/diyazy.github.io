@@ -1,0 +1,18 @@
+{%- comment -%}
+Outputs the Amazon URL for one edition from _data/books.yml. No whitespace, so
+it can be captured: {% capture url %}{% include book-url.html edition=e %}{% endcapture %}
+
+With an ASIN: the product page on that edition's store.
+Without one: the author store on amazon.com, or a title + author search on any
+other store (author store pages are not reliable outside .com). Either way the
+link lands somewhere that sells the book, never on a 404.
+{%- endcomment -%}
+{%- assign e = include.edition -%}
+{%- if e.asin and e.asin != "" -%}
+https://www.amazon.{{ e.store }}/dp/{{ e.asin }}
+{%- elsif e.store == "com" -%}
+{{ site.author.amazon_store }}
+{%- else -%}
+{%- capture q %}{{ e.title }} {{ site.author.name }}{% endcapture -%}
+https://www.amazon.{{ e.store }}/s?k={{ q | url_encode }}
+{%- endif -%}

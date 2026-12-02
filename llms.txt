@@ -51,6 +51,16 @@ with no llms_section is deliberately excluded.
 
 {% endif -%}
 {%- endfor -%}
+{% comment %}
+Books come from _data/books.yml, the same source books.html renders. One line
+per book, its editions listed by title.
+{% endcomment -%}
+## Books
+
+Sold on Amazon: {{ '/books.html' | absolute_url }}
+{% for shelf in site.data.books %}{% for book in shelf.items %}
+- {{ book.name }}: {{ book.pitch }}{% if book.editions.size > 1 %} Editions: {% for e in book.editions %}{{ e.label }} ("{{ e.title }}", amazon.{{ e.store }}){% unless forloop.last %}, {% endunless %}{% endfor %}.{% endif %}{% endfor %}{% endfor %}
+
 ## Blog Topics
 
 Technical deep-dives covering AI engineering and LLM tooling, developer productivity systems, .NET and React, WebAssembly, memory management, cloud and edge computing, speculative design, and DIY maker projects.

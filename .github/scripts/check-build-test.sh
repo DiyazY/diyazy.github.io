@@ -115,7 +115,7 @@ expect_products_fail "no product slides" 'html.gsub!(/class="product-slide[^"]*"
 expect_products_fail "logo file missing" "rm:assets/images/logos/busypipe.svg" "busypipe logo assets/images/logos/busypipe.svg missing"
 expect_products_fail "empty tagline" 'html.sub!(%r{(<p class="product-tagline">)[^<]*}, %q(\\1))' "busypipe has no tagline"
 expect_products_fail "missing colour" 'html.sub!("--product-bg: #131923;", "--product-bg: ;")' "busypipe colour --product-bg missing"
-expect_products_fail "relative link" 'html.sub!(%q(href="https://busypipe.com"), %q(href="/busypipe"))' "busypipe link /busypipe is not https"
+expect_products_fail "relative link" 'html.sub!(%q(href="https://busypipe.com"), %q(href="/busypipe"))' "busypipe link /busypipe is neither https nor a /books.html card"
 
 echo
 if [ "$fails" -gt 0 ]; then

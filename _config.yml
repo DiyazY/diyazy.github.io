@@ -11,6 +11,9 @@ author:
   medium: diyaz.yakubov
   orcid: "0009-0000-7989-4614"
   toptal: diyaz-yakubov
+  # Amazon author store. Linked from books.html, and the fallback target for
+  # amazon.com editions without an ASIN in _data/books.yml.
+  amazon_store: https://www.amazon.com/stores/mr.-Diyaz-Yakubov/author/B0DTFKTNT3
 
 # Build settings
 # Pinned so post permalinks don't depend on the build machine's clock. Post

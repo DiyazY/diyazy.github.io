@@ -24,7 +24,7 @@ pass() { printf '  ok    %s\n' "$1"; }
 echo "Checking $SITE"
 
 # --- files exist and are non-empty ---------------------------------------
-for f in llms.txt projects.html about.html index.html feed.xml search.json; do
+for f in llms.txt projects.html books.html about.html index.html feed.xml search.json; do
   if [ -s "$SITE/$f" ]; then
     pass "$f exists and is non-empty"
   else
@@ -351,6 +351,28 @@ if [ -f "$SITE/about.html" ]; then
   fi
 fi
 
+# --- books.html: JSON-LD parses, every buy link points at Amazon ----------
+# Buy hrefs are built in _includes/book-url.html. A missing field there renders
+# as "https://www.amazon./dp/" or an empty href, which ships green otherwise.
+if [ -f "$SITE/books.html" ]; then
+  if ruby -rjson -e '
+      html = File.read(ARGV[0], encoding: "UTF-8")
+      blocks = html.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).flatten
+      list = blocks.map { |b| JSON.parse(b) rescue abort("invalid block: #{$!.message}") }.find { |d| d["@type"] == "ItemList" }
+      abort "no ItemList block" unless list
+      abort "ItemList is empty" if list["itemListElement"].to_a.empty?
+      hrefs = html.scan(/<[^>]*data-book-buy[^>]*>/).map { |t| t[/href="([^"]*)"/, 1].to_s }
+      abort "no buy links found" if hrefs.empty?
+      bad = hrefs.reject { |h| h.match?(%r{\Ahttps://www\.amazon\.[a-z.]+/(dp/[A-Z0-9]{10}|stores/[^/"]+/author/[A-Z0-9]+|s\?k=.+)\z}) }
+      abort "bad buy link(s): #{bad.uniq.join(", ")}" unless bad.empty?
+      puts "#{list["itemListElement"].size} book(s), #{hrefs.size} buy link(s)"
+    ' "$SITE/books.html" >"$tmp" 2>&1; then
+    pass "books.html JSON-LD and buy links valid ($(cat "$tmp"))"
+  else
+    fail "books.html invalid: $(cat "$tmp")"
+  fi
+fi
+
 # --- posts.json feeds the newsletter announcer ----------------------------
 # workers/subscribe/scripts/notify.ts reads this file from the build output
 # to decide which posts to email. A malformed file stops announcements. A
@@ -490,8 +512,10 @@ else
 fi
 
 # --- home page product card ------------------------------------------------
-# One slide per product with a `home` block in _data/projects.yml. A missing
-# field renders as empty text or an empty CSS value rather than a build error.
+# One slide per product with a `home` block in _data/projects.yml or
+# _data/books.yml. A missing field renders as empty text or an empty CSS value
+# rather than a build error. A project links out over https and shows a logo;
+# a book links to its card on /books.html and shows its cover.
 if err=$(ruby -e '
   site = ARGV[0]
   html = File.read(File.join(site, "index.html"))
@@ -501,11 +525,11 @@ if err=$(ruby -e '
     id = s[/data-product="([^"]*)"/, 1].to_s
     abort "a slide has no data-product" if id.empty?
     href = s[/href="([^"]*)"/, 1].to_s
-    abort "#{id} link #{href} is not https" unless href.start_with?("https://")
+    abort "#{id} link #{href} is neither https nor a /books.html card" unless href.start_with?("https://") || href.start_with?("/books.html#")
     %w[--product-bg --product-fg --product-accent].each do |v|
       abort "#{id} colour #{v} missing" unless s =~ /#{v}: #[0-9A-Fa-f]{3,8};/
     end
-    logo = s[%r{src="/(assets/images/logos/[^"]+)"}, 1]
+    logo = s[%r{src="/(assets/images/(?:logos|books)/[^"]+)"}, 1]
     abort "#{id} has no logo" unless logo
     abort "#{id} logo #{logo} missing" unless File.size?(File.join(site, logo))
     { "name" => "product-name", "tagline" => "product-tagline", "cta" => "product-cta" }.each do |what, cls|

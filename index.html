@@ -33,9 +33,12 @@ description: "Diyaz Yakubov — engineer and founder of busypipe. Writing about 
   </div>
 
   {%- comment -%}
-    Products with a `home` block in _data/projects.yml, in home.order. One
-    slide shows at a time; assets/js/home-products.js rotates them and shows
-    the dots. Without JS the first slide stays up and the dots stay hidden.
+    Products with a `home` block in _data/projects.yml or _data/books.yml,
+    together in home.order. One slide shows at a time;
+    assets/js/home-products.js rotates them and shows the dots. Without JS the
+    first slide stays up and the dots stay hidden. A book has no `links`: its
+    slide goes to its card on /books.html and shows its first edition's cover
+    in place of a logo.
   {%- endcomment -%}
   {%- assign home_products = "" | split: "" -%}
   {%- for group in site.data.projects -%}
@@ -43,13 +46,27 @@ description: "Diyaz Yakubov — engineer and founder of busypipe. Writing about 
       {%- if item.home -%}{%- assign home_products = home_products | push: item -%}{%- endif -%}
     {%- endfor -%}
   {%- endfor -%}
+  {%- for shelf in site.data.books -%}
+    {%- for item in shelf.items -%}
+      {%- if item.home -%}{%- assign home_products = home_products | push: item -%}{%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
   {%- assign home_products = home_products | sort: "home.order" %}
   <div class="item-products mob-h-auto" data-home-products>
     {%- for p in home_products %}
-    <a class="product-slide{% if forloop.first %} is-active{% endif %}" href="{{ p.links[0].url }}" data-product="{{ p.slug }}"
+    {%- if p.editions -%}
+      {%- assign p_url = "/books.html#" | append: p.slug | relative_url -%}
+    {%- else -%}
+      {%- assign p_url = p.links[0].url -%}
+    {%- endif %}
+    <a class="product-slide{% if forloop.first %} is-active{% endif %}" href="{{ p_url }}" data-product="{{ p.slug }}"
        style="--product-bg: {{ p.home.bg }}; --product-fg: {{ p.home.fg }}; --product-accent: {{ p.home.accent }};"
        {%- unless forloop.first %} aria-hidden="true" tabindex="-1"{% endunless %}>
+      {%- if p.editions %}
+      <img class="product-logo product-cover" src="{{ site.baseurl }}/assets/images/books/{{ p.editions.first.cover | default: p.cover }}" alt="" width="50" height="64">
+      {%- else %}
       <img class="product-logo" src="{{ site.baseurl }}/assets/images/logos/{{ p.home.logo }}" alt="" width="64" height="64">
+      {%- endif %}
       <h2 class="product-name">{{ p.name }}</h2>
       <p class="product-tagline">{{ p.home.tagline }}</p>
       <span class="product-cta">{{ p.home.cta }} &rarr;</span>

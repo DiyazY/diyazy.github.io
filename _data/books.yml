@@ -1,0 +1,128 @@
+# Books on Amazon (KDP). Single source for books.html, the home page's
+# rotating product card, and llms.txt.
+#
+# Per shelf:
+#   shelf    heading on the books page
+#   layout   "featured" (large card with an edition chooser) or "compact"
+#            (small tile grid)
+#   items    the books
+#
+# Per book:
+#   name         required. Display title (the edition's own title may differ).
+#   slug         stable id: the card's anchor (books.html#<slug>) and the
+#                book_clicked analytics property. Keep it stable.
+#   pitch        one line, shown under the title and used by llms.txt
+#   description  featured books only; longer copy
+#   format       e.g. "Paperback · 8.5 × 11 in · 98 pages"
+#   cover        filename in assets/images/books/. Omit for a generated plate
+#                in `color`.
+#   color        plate background when there is no cover
+#   points       featured books only; short bullet list
+#   home         optional; adds the book to the home page's rotating card.
+#                Same fields as in _data/projects.yml (order, tagline, cta, bg,
+#                fg, accent) except that the slide shows the first edition's
+#                cover instead of a logo and links to this book's anchor.
+#   editions     one per Amazon listing; the first is the default
+#
+# Per edition:
+#   label   chip text ("US", "Suomi", ...)
+#   title   the edition's own title on Amazon
+#   lang    BCP 47 language of the edition (en, fi, sv)
+#   store   Amazon marketplace domain suffix: com, de, se, co.uk ...
+#   asin    the listing's ASIN. With it the button links straight to
+#           amazon.<store>/dp/<asin>. Without it the button falls back to the
+#           author store (amazon.com) or a title search (other stores), so a
+#           missing ASIN degrades to one extra click, never a dead link.
+#           Fill these in from KDP > Bookshelf.
+#   price   display price, e.g. "$16.99". Optional; Amazon's page is the truth.
+#   cover   optional per-edition cover (falls back to the book's cover)
+
+- shelf: Family organizer
+  layout: featured
+  items:
+    - name: If I'm in Hospital Tomorrow
+      slug: hospital-organizer
+      pitch: The large-print family information book — everything your family would need, in one place, in your own handwriting.
+      description: >
+        Who to call, who feeds the dog, which bills can't be missed, where the
+        insurance papers and the will are kept. A fill-in workbook for the day
+        someone else has to find everything. Each country edition covers the
+        papers families there actually have to find.
+      format: Paperback · 8.5 × 11 in · 98 pages · large print
+      cover: hospital-organizer-en-us.webp
+      points:
+        - Two urgent pages for the first days in hospital
+        - Eight chapters, from people and money to health and wishes
+        - A checklist of the essentials, so you know when the important part is done
+        - No password pages and only the last 4 digits of account numbers — on purpose
+      home:
+        order: 4
+        tagline: The family information book for the day someone else has to find everything.
+        cta: See the book
+        bg: "#24453C"
+        fg: "#F7F4EC"
+        accent: "#D4A93C"
+      editions:
+        - label: US
+          title: If I'm in the Hospital Tomorrow
+          lang: en
+          store: com
+          price: "$16.99"
+          cover: hospital-organizer-en-us.webp
+        - label: Finland (English)
+          title: If I'm in Hospital Tomorrow
+          lang: en
+          store: de
+          price: "€16.99"
+          cover: hospital-organizer-en-fi.webp
+        - label: Suomi
+          title: Missä kaikki on?
+          lang: fi
+          store: de
+          price: "€16.99"
+          cover: hospital-organizer-fi-fi.webp
+        - label: Svenska (Finland)
+          title: Var finns allt?
+          lang: sv
+          store: de
+          price: "€16.99"
+          cover: hospital-organizer-sv-fi.webp
+
+- shelf: Notebooks & planners
+  layout: compact
+  items:
+    - name: Pragmatic Programmer
+      slug: developer-organizer
+      pitch: Plan, track, and succeed — a daily organizer for developers.
+      format: Paperback
+      color: "#2A2521"
+      editions:
+        - { label: Amazon, title: "Pragmatic Programmer: Plan, Track, and Succeed", lang: en, store: com, price: "$6.99" }
+    - name: Simple Daily Productivity Planner
+      slug: daily-planner
+      pitch: Hourly schedule, 6 × 9 in, 368 pages.
+      format: Paperback · 368 pages
+      color: "#3B5B7A"
+      editions:
+        - { label: Amazon, title: Simple Daily Productivity Planner, lang: en, store: com, price: "$22.00" }
+    - name: Reflections
+      slug: reflections-notebook
+      pitch: A notebook for thoughtful minds.
+      format: Paperback
+      color: "#7A4E3B"
+      editions:
+        - { label: Amazon, title: "Reflections: A Notebook for Thoughtful Minds", lang: en, store: com, price: "$6.24" }
+    - name: Elegant Reflections
+      slug: elegant-reflections
+      pitch: A minimalist notebook with wide stripes.
+      format: Paperback
+      color: "#5E6B52"
+      editions:
+        - { label: Amazon, title: "Elegant Reflections: A Minimalist Notebook with Wide Stripes", lang: en, store: com, price: "$5.00" }
+    - name: Sketchbook
+      slug: sketchbook
+      pitch: Blank paper for drawing practice. 120 pages, 6 × 9 in.
+      format: Paperback · 120 pages
+      color: "#8A7A5C"
+      editions:
+        - { label: Amazon, title: "Cheap Sketchbook: Blank Paper Sketch Book for Drawing Practice", lang: en, store: com, price: "$4.07" }

@@ -89,6 +89,19 @@
     if (product) {
       capture('home_product_clicked', { product: product.getAttribute('data-product') });
     }
+    // 3b. A buy link on /books.html (the featured button, a no-JS edition
+    // link, or a compact tile). books.js keeps the featured button's data-*
+    // in step with the chosen edition. has_asin=false means the link fell
+    // back to the author store or a search. Also outbound: step 4 records it.
+    var bookLink = target.closest('[data-book-buy]');
+    if (bookLink) {
+      capture('book_clicked', {
+        book: bookLink.getAttribute('data-book'),
+        edition: bookLink.getAttribute('data-edition'),
+        store: bookLink.getAttribute('data-store'),
+        has_asin: bookLink.getAttribute('data-asin') === 'true'
+      });
+    }
     var tile = target.closest('.item-homelab, .item-art, .item-about');
     if (tile) {
       var name = tile.classList.contains('item-homelab')

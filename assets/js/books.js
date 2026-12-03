@@ -1,8 +1,8 @@
 // Edition chooser on /books.html. Each featured book renders, server-side, a
 // plain list of every edition as links (.edition-list). This script swaps that
-// list for one "Buy" button plus edition chips: picking a chip changes the
-// cover, title, price, store and link. Without JS the list stays and nothing
-// is lost.
+// list for one "Buy" button, plus edition chips when a book has more than one
+// edition: picking a chip changes the cover, title, price, store and link.
+// Without JS the list stays and nothing is lost.
 //
 // The buy button keeps data-edition / data-store / data-asin in step with the
 // chosen chip, because assets/js/analytics.js reads them for book_clicked.

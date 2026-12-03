@@ -84,7 +84,8 @@
     }
 
     // 3. Homepage product card, then the HomeLab / Art / About tiles. A
-    // product slide is also an outbound link, so step 4 records that too.
+    // project's slide is also an outbound link, so step 4 records that too; a
+    // book's slide links to its card on /books.html and fires only this event.
     var product = target.closest('.product-slide');
     if (product) {
       capture('home_product_clicked', { product: product.getAttribute('data-product') });
@@ -113,7 +114,7 @@
       // fall through: not an outbound link, so nothing else fires
     }
 
-    // 4. Outbound links (GitHub, LinkedIn, Medium, busypipe, RSS elsewhere).
+    // 4. Outbound links: any http(s) link to another host.
     var link = target.closest('a[href]');
     if (link) {
       var href = link.href || '';

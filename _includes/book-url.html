@@ -3,9 +3,13 @@ Outputs the Amazon URL for one edition from _data/books.yml. No whitespace, so
 it can be captured: {% capture url %}{% include book-url.html edition=e %}{% endcapture %}
 
 With an ASIN: the product page on that edition's store.
-Without one: the author store on amazon.com, or a title + author search on any
-other store (author store pages are not reliable outside .com). Either way the
-link lands somewhere that sells the book, never on a 404.
+Without one (or asin: ""): site.author.amazon_store on amazon.com, or a title +
+author search on any other store, because amazon_store is the amazon.com page
+and no per-marketplace store URL is configured. Neither fallback can 404, but
+neither is the product page; fill in ASINs for direct links.
+
+books.html marks data-asin with the same `asin and asin != ""` test, so the
+book_clicked has_asin property matches the URL this include chose.
 {%- endcomment -%}
 {%- assign e = include.edition -%}
 {%- if e.asin and e.asin != "" -%}

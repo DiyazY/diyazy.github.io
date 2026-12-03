@@ -53,7 +53,8 @@ with no llms_section is deliberately excluded.
 {%- endfor -%}
 {% comment %}
 Books come from _data/books.yml, the same source books.html renders. One line
-per book, its editions listed by title.
+per book; a book with several editions also lists each edition's label, title
+and store. check-build.sh checks every book name appears here.
 {% endcomment -%}
 ## Books
 

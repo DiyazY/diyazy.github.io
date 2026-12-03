@@ -116,6 +116,52 @@ expect_products_fail "logo file missing" "rm:assets/images/logos/busypipe.svg" "
 expect_products_fail "empty tagline" 'html.sub!(%r{(<p class="product-tagline">)[^<]*}, %q(\\1))' "busypipe has no tagline"
 expect_products_fail "missing colour" 'html.sub!("--product-bg: #131923;", "--product-bg: ;")' "busypipe colour --product-bg missing"
 expect_products_fail "relative link" 'html.sub!(%q(href="https://busypipe.com"), %q(href="/busypipe"))' "busypipe link /busypipe is neither https nor a /books.html card"
+expect_products_fail "book link to a missing card" 'html.sub!(%q(href="/books.html#hospital-organizer"), %q(href="/books.html#nope"))' "hospital-organizer link /books.html#nope has no matching card on books.html"
+expect_products_fail "book link without anchor" 'html.sub!(%q(href="/books.html#hospital-organizer"), %q(href="/books.html#"))' "hospital-organizer link /books.html# is neither https nor a /books.html card"
+expect_products_fail "book cover file missing" "rm:assets/images/books/hospital-organizer-en-us.webp" "hospital-organizer logo assets/images/books/hospital-organizer-en-us.webp missing"
+expect_products_fail "book cover src empty" 'html.sub!(%q(src="/assets/images/books/hospital-organizer-en-us.webp"), %q(src="/assets/images/books/"))' "hospital-organizer has no logo"
+
+# expect_books_fail <name> <file in the site> <ruby snippet editing `s`, or "rm:<path>"> <message>
+# Breaks books.html or llms.txt in a copy of the site, then expects
+# "FAIL  books.html invalid: ...<message>...". check-build joins every books
+# problem into that one line, so the message only has to appear in it.
+expect_books_fail() {
+  rm -rf "$work/site" && cp -R "$SITE" "$work/site"
+  case "$3" in
+    rm:*) rm -f "$work/site/${3#rm:}" ;;
+    *) ruby -e 'f = ARGV[0]; s = File.read(f, encoding: "UTF-8"); '"$3"' or abort "fixture edit matched nothing"; File.write(f, s)' "$work/site/$2" \
+         || { printf '  FAIL  %s: fixture edit matched nothing\n' "$1"; fails=$((fails + 1)); return; } ;;
+  esac
+  if env -u CHECK_ALLOW_FUTURE "$REPO/.github/scripts/check-build.sh" "$work/site" > "$work/out" 2>&1; then
+    printf '  FAIL  %s: check-build.sh passed\n' "$1"; fails=$((fails + 1))
+  elif grep -F 'FAIL  books.html invalid:' "$work/out" | grep -qF -- "$4"; then
+    printf '  ok    %s\n' "$1"
+  else
+    printf '  FAIL  %s: expected "%s" in:\n' "$1" "$4"; grep 'FAIL' "$work/out" | sed 's/^/          /'
+    fails=$((fails + 1))
+  fi
+}
+
+echo
+echo "Testing check-build.sh against a broken books page"
+expect_books_fail "storeless buy link" books.html 's.sub!(%q(href="https://www.amazon.de/), %q(href="https://www.amazon./))' "bad buy link(s): https://www.amazon./s?k="
+expect_books_fail "unknown store" books.html 's.sub!(%q(href="https://www.amazon.de/), %q(href="https://www.amazon.fi/))' "bad buy link(s): https://www.amazon.fi/s?k="
+expect_books_fail "empty buy href" books.html 's.sub!(/(data-book-buy[^>]*?href=")[^"]*/m) { $1 }' "bad buy link(s): (empty href)"
+expect_books_fail "search without title" books.html 's.sub!(%r{(href="https://www\.amazon\.de/s\?k=)[^+"]+}) { $1 }' "bad buy link(s): https://www.amazon.de/s?k=+"
+expect_books_fail "author link off Amazon" books.html 's.gsub!(%q(href="https://www.amazon.com/stores/), %q(href="https://example.com/stores/))' "bad buy link(s): https://example.com/stores/"
+expect_books_fail "bad chip target" books.html 's.sub!(%q(data-url="https://www.amazon.de/), %q(data-url="https://www.amazon.xx/))' "bad buy link(s): https://www.amazon.xx/"
+expect_books_fail "no buy links" books.html 's.gsub!(/data-book-buy|data-author-store/, "data-x")' "no buy links found"
+expect_books_fail "broken JSON-LD" books.html 's.sub!(%q("@type": "ItemList",), %q("@type": "ItemList"))' "invalid block:"
+expect_books_fail "no ItemList" books.html 's.sub!(%q("@type": "ItemList"), %q("@type": "Thing"))' "no ItemList block"
+expect_books_fail "empty ItemList" books.html 's.sub!(%r{("itemListElement": \[).*(\]\s*\}\s*</script>)}m) { "#{$1}#{$2}" }' "ItemList is empty"
+expect_books_fail "edition without name" books.html 's.sub!(%q("name": "Var finns allt?"), %q("name": ""))' "a JSON-LD edition of If I'm in Hospital Tomorrow has no name"
+expect_books_fail "price not a number" books.html 's.sub!(%q("price": "16.99"), %q("price": "16,99 kr"))' "is not a number"
+expect_books_fail "currency not ISO" books.html 's.sub!(%q("priceCurrency": "EUR"), %q("priceCurrency": "€"))' "is not ISO 4217"
+expect_books_fail "edition cover missing" books.html "rm:assets/images/books/hospital-organizer-fi-fi.webp" "cover assets/images/books/hospital-organizer-fi-fi.webp missing"
+expect_books_fail "empty cover path" books.html 's.sub!(%q(data-cover="/assets/images/books/hospital-organizer-sv-fi.webp"), %q(data-cover="/assets/images/books/"))' "empty cover path assets/images/books/"
+expect_books_fail "card missing" books.html 's.sub!(%q(id="sketchbook"), %q(id="gone"))' "sketchbook card rendered 0 time(s) on books.html"
+expect_books_fail "book missing from llms.txt" llms.txt 's.sub!(/^- Sketchbook:.*\n/, "")' '"Sketchbook" missing from llms.txt'
+expect_books_fail "llms.txt without Books" llms.txt 's.sub!(/^## Books$/, "## Bookz")' "llms.txt missing ## Books"
 
 echo
 if [ "$fails" -gt 0 ]; then

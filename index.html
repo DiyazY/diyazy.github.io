@@ -36,9 +36,9 @@ description: "Diyaz Yakubov — engineer and founder of busypipe. Writing about 
     Products with a `home` block in _data/projects.yml or _data/books.yml,
     together in home.order. One slide shows at a time;
     assets/js/home-products.js rotates them and shows the dots. Without JS the
-    first slide stays up and the dots stay hidden. A book has no `links`: its
-    slide goes to its card on /books.html and shows its first edition's cover
-    in place of a logo.
+    first slide stays up and the dots stay hidden. A book (an item with
+    `editions`) links to its card on /books.html and shows its first edition's
+    cover (else the book's cover) in place of a logo.
   {%- endcomment -%}
   {%- assign home_products = "" | split: "" -%}
   {%- for group in site.data.projects -%}

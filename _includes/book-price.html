@@ -1,0 +1,14 @@
+{%- comment -%}
+Outputs one edition's display price from its `price` and `currency` in
+_data/books.yml ("$16.99", "€16.99", "199.00 SEK"), or nothing when there is
+no price. No whitespace, so it can be captured.
+{%- endcomment -%}
+{%- assign e = include.edition -%}
+{%- if e.price and e.price != "" -%}
+{%- case e.currency -%}
+{%- when "USD" -%}${{ e.price }}
+{%- when "EUR" -%}€{{ e.price }}
+{%- when "GBP" -%}£{{ e.price }}
+{%- else -%}{{ e.price }} {{ e.currency }}
+{%- endcase -%}
+{%- endif -%}

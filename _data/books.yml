@@ -1,0 +1,138 @@
+# Books on Amazon (KDP). Single source for books.html, the home page's
+# rotating product card, and llms.txt. check-build.sh compares all three
+# against this file.
+#
+# Per shelf:
+#   shelf    heading on the books page
+#   layout   "featured" (large card with an edition chooser). Anything else
+#            renders the compact tile grid.
+#   items    the books
+#
+# Per book:
+#   name         required. Display title (an edition's own title may differ).
+#   slug         required. The card's anchor (books.html#<slug>) and the
+#                book_clicked analytics property; changing it breaks links to
+#                the card and splits the analytics history.
+#   pitch        required. One line: shown on the page, the JSON-LD
+#                description, and the llms.txt summary.
+#   description  featured only. Longer copy.
+#   format       featured only. e.g. "Paperback · 8.5 × 11 in · 98 pages"
+#   points       featured only. Short bullet list.
+#   cover        filename in assets/images/books/.
+#                Featured: required unless every edition sets its own cover
+#                (an edition's cover wins over this one).
+#                Compact: optional; without it the tile draws a plain plate in
+#                `color` (default #2A2521). Edition covers are not used here.
+#   color        compact only. Plate colour when there is no cover.
+#   home         optional; adds the book to the home page's rotating card.
+#                Same fields as in _data/projects.yml (order — required here
+#                too, tagline, cta, bg, fg, accent). The slide shows the first
+#                edition's cover (else the book's) in place of a logo and links
+#                to the book's card on books.html.
+#   editions     required, at least one. The first is the default.
+#
+# Per edition:
+#   label     chip text ("US", "Suomi", ...), marked up in the edition's `lang`
+#   title     required. The edition's own title on Amazon.
+#   lang      required. BCP 47 language of the edition (en, fi, sv).
+#   store     required. Amazon marketplace suffix: com, de, co.uk, se, fr, it,
+#             es, nl, pl, ca, com.au, co.jp, com.br, com.mx, in (check-build.sh
+#             rejects anything else).
+#   asin      the listing's ASIN (KDP > Bookshelf). With it the buy button goes
+#             straight to amazon.<store>/dp/<asin>. Without it (or when it is
+#             "") the button goes to the author store (amazon.com) or a title +
+#             author search (other stores): neither can 404, but neither is the
+#             product page.
+#   price     list price as a quoted number, e.g. "16.99". Shown on the page
+#             and used in the JSON-LD offer. Amazon's page has the live price.
+#   currency  ISO 4217 code for price: USD, EUR, GBP ... Required with price.
+#   cover     optional per-edition cover (falls back to the book's cover)
+
+- shelf: Family organizer
+  layout: featured
+  items:
+    - name: If I'm in Hospital Tomorrow
+      slug: hospital-organizer
+      pitch: The large-print family information book — everything your family would need, in one place, in your own handwriting.
+      description: >
+        Who to call, who feeds the dog, which bills can't be missed, where the
+        insurance papers and the will are kept. A fill-in workbook for the day
+        someone else has to find everything. Each country edition covers the
+        papers families there actually have to find.
+      format: Paperback · 8.5 × 11 in · 98 pages · large print
+      cover: hospital-organizer-en-us.webp
+      points:
+        - Two urgent pages for the first days in hospital
+        - Eight chapters, from people and money to health and wishes
+        - A checklist of the essentials, so you know when the important part is done
+        - No password pages and only the last 4 digits of account numbers — on purpose
+      home:
+        order: 4
+        tagline: The family information book for the day someone else has to find everything.
+        cta: See the book
+        bg: "#24453C"
+        fg: "#F7F4EC"
+        accent: "#D4A93C"
+      editions:
+        - label: US
+          title: If I'm in the Hospital Tomorrow
+          lang: en
+          store: com
+          price: "16.99"
+          currency: USD
+          cover: hospital-organizer-en-us.webp
+        - label: Finland (English)
+          title: If I'm in Hospital Tomorrow
+          lang: en
+          store: de
+          price: "16.99"
+          currency: EUR
+          cover: hospital-organizer-en-fi.webp
+        - label: Suomi
+          title: Missä kaikki on?
+          lang: fi
+          store: de
+          price: "16.99"
+          currency: EUR
+          cover: hospital-organizer-fi-fi.webp
+        - label: Svenska (Finland)
+          title: Var finns allt?
+          lang: sv
+          store: de
+          price: "16.99"
+          currency: EUR
+          cover: hospital-organizer-sv-fi.webp
+
+- shelf: Notebooks & planners
+  layout: compact
+  items:
+    - name: Pragmatic Programmer
+      slug: developer-organizer
+      pitch: Plan, track, and succeed — a daily organizer for developers.
+      color: "#2A2521"
+      editions:
+        - { label: Amazon, title: "Pragmatic Programmer: Plan, Track, and Succeed", lang: en, store: com, price: "6.99", currency: USD }
+    - name: Simple Daily Productivity Planner
+      slug: daily-planner
+      pitch: Hourly schedule, 6 × 9 in, 368 pages.
+      color: "#3B5B7A"
+      editions:
+        - { label: Amazon, title: Simple Daily Productivity Planner, lang: en, store: com, price: "22.00", currency: USD }
+    - name: Reflections
+      slug: reflections-notebook
+      pitch: A notebook for thoughtful minds.
+      color: "#7A4E3B"
+      editions:
+        - { label: Amazon, title: "Reflections: A Notebook for Thoughtful Minds", lang: en, store: com, price: "6.24", currency: USD }
+    - name: Elegant Reflections
+      slug: elegant-reflections
+      pitch: A minimalist notebook with wide stripes.
+      color: "#5E6B52"
+      editions:
+        - { label: Amazon, title: "Elegant Reflections: A Minimalist Notebook with Wide Stripes", lang: en, store: com, price: "5.00", currency: USD }
+    - name: Sketchbook
+      slug: sketchbook
+      pitch: Blank paper for drawing practice. 120 pages, 6 × 9 in.
+      color: "#8A7A5C"
+      editions:
+        - { label: Amazon, title: "Cheap Sketchbook: Blank Paper Sketch Book for Drawing Practice", lang: en, store: com, price: "4.07", currency: USD }

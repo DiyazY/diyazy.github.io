@@ -118,6 +118,14 @@
   height: 64px;
 }
 
+/* A book's slide shows its cover (portrait) in the logo's place. */
+.product-logo.product-cover {
+  width: 50px;
+  object-fit: cover;
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
 .product-name {
   margin: 0;
   font-size: 1.7em;

@@ -13,6 +13,7 @@ set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SITE="${1:-$REPO/_site}"
 PROJECTS_DATA="$REPO/_data/projects.yml"
+BOOKS_DATA="$REPO/_data/books.yml"
 
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
@@ -24,7 +25,7 @@ pass() { printf '  ok    %s\n' "$1"; }
 echo "Checking $SITE"
 
 # --- files exist and are non-empty ---------------------------------------
-for f in llms.txt projects.html about.html index.html feed.xml search.json; do
+for f in llms.txt projects.html books.html about.html index.html feed.xml search.json; do
   if [ -s "$SITE/$f" ]; then
     pass "$f exists and is non-empty"
   else
@@ -246,7 +247,7 @@ if [ -f "$SITE/llms.txt" ]; then
     pass "llms.txt is not HTML-wrapped"
   fi
 
-  for heading in '## Projects' '## Research' '## Areas of Expertise' '## Links'; do
+  for heading in '## Projects' '## Research' '## Books' '## Areas of Expertise' '## Links'; do
     if grep -qF "$heading" "$SITE/llms.txt"; then
       pass "llms.txt has '$heading'"
     else
@@ -314,7 +315,7 @@ fi
 # --- no unrendered Liquid in the files we generate ----------------------
 # Scoped to generated files rather than all of _site, because blog posts can
 # legitimately contain {{ }} inside code samples.
-for f in llms.txt projects.html about.html; do
+for f in llms.txt projects.html books.html about.html; do
   [ -f "$SITE/$f" ] || continue
   if grep -qE '\{\{|\{%' "$SITE/$f"; then
     fail "$f contains unrendered Liquid"
@@ -349,6 +350,105 @@ if [ -f "$SITE/about.html" ]; then
   else
     fail "about.html JSON-LD invalid: $(cat "$tmp")"
   fi
+fi
+
+# --- books.html and llms.txt agree with _data/books.yml -------------------
+# Buy hrefs come from _includes/book-url.html, prices from book-price.html,
+# covers from the data. A missing field renders as "https://www.amazon./..."
+# (no store), "s?k=+Diyaz+Yakubov" (no title), an empty href (no
+# site.author.amazon_store) or ".../books/" (no cover). All of those build
+# fine and ship green, so every one is checked here. One FAIL line lists all
+# problems, separated by "; ".
+#
+# Stores: the Amazon marketplaces KDP sells paperbacks in. A typo or a store
+# Amazon doesn't run (amazon.fi) would otherwise pass as a link.
+if [ -f "$BOOKS_DATA" ] && [ -f "$SITE/books.html" ] && [ -f "$SITE/llms.txt" ]; then
+  if ruby -rjson -ryaml -e '
+      site, data_file = ARGV
+      html = File.read(File.join(site, "books.html"), encoding: "UTF-8")
+      llms = File.read(File.join(site, "llms.txt"), encoding: "UTF-8")
+      shelves = YAML.load_file(data_file)
+      errs = []
+
+      # Data: required fields.
+      books = shelves.flat_map { |s| s["items"] || [] }
+      books.each do |b|
+        id = b["slug"] || b["name"].inspect
+        errs << "#{id} has no slug" if b["slug"].to_s.empty?
+        errs << "#{id} has no pitch" if b["pitch"].to_s.empty?
+        eds = b["editions"] || []
+        errs << "#{id} has no editions" if eds.empty?
+        eds.each_with_index do |e, i|
+          %w[title lang store].each { |k| errs << "#{id} edition #{i} has no #{k}" if e[k].to_s.empty? }
+          errs << "#{id} edition #{i} has a price but no currency" if !e["price"].to_s.empty? && e["currency"].to_s.empty?
+        end
+        if b["home"] && !b["home"]["order"].is_a?(Numeric)
+          errs << "#{id} home block has no numeric order"
+        end
+      end
+
+      # Page and llms.txt: one card per book, every name present.
+      books.each do |b|
+        n = html.scan(/id="#{Regexp.escape(b["slug"].to_s)}"/).size
+        errs << "#{b["slug"]} card rendered #{n} time(s) on books.html" unless n == 1
+        errs << "#{b["name"].inspect} missing from llms.txt" unless llms.include?(b["name"].to_s)
+      end
+      errs << "llms.txt missing ## Books" unless llms.include?("\n## Books\n")
+
+      # JSON-LD: parses, one entry per book, names and offers well-formed.
+      blocks = html.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).flatten
+      parsed = blocks.map { |b| JSON.parse(b) rescue (errs << "invalid block: #{$!.message.lines.first.strip}"; nil) }.compact
+      list = parsed.find { |d| d["@type"] == "ItemList" }
+      if list.nil?
+        errs << "no ItemList block" if errs.none? { |e| e.start_with?("invalid block") }
+      else
+        items = list["itemListElement"].to_a
+        errs << "ItemList is empty" if items.empty?
+        errs << "ItemList has #{items.size} entries but the data has #{books.size} book(s)" unless items.empty? || items.size == books.size
+        items.each do |li|
+          book = li["item"] || {}
+          errs << "a JSON-LD Book has no name" unless book["name"].is_a?(String) && !book["name"].strip.empty?
+          Array(book["workExample"]).each do |w|
+            errs << "a JSON-LD edition of #{book["name"]} has no name" unless w["name"].is_a?(String) && !w["name"].strip.empty?
+            if (o = w["offers"])
+              errs << "offer price #{o["price"].inspect} for #{w["name"]} is not a number" unless o["price"].to_s.match?(/\A\d+(\.\d{1,2})?\z/)
+              errs << "offer currency #{o["priceCurrency"].inspect} for #{w["name"]} is not ISO 4217" unless o["priceCurrency"].to_s.match?(/\A[A-Z]{3}\z/)
+            end
+          end
+        end
+      end
+
+      # Links: buy anchors, chip targets and the author-store link.
+      stores = %w[com de co.uk se fr it es nl pl ca com.au co.jp com.br com.mx in].map { |s| Regexp.escape(s) }.join("|")
+      ok = %r{\Ahttps://www\.amazon\.(#{stores})/(dp/[A-Z0-9]{10}|stores/[^/"]+/author/[A-Z0-9]+|s\?k=[^+&].*)\z}
+      tags = html.scan(/<[^>]*\b(?:data-book-buy|data-author-store)\b[^>]*>/)
+      hrefs = tags.map { |t| t[/\shref="([^"]*)"/, 1].to_s } + html.scan(/\sdata-url="([^"]*)"/).flatten
+      if tags.empty?
+        errs << "no buy links found"
+      else
+        bad = hrefs.reject { |h| h.match?(ok) }.map { |h| h.empty? ? "(empty href)" : h }.uniq
+        errs << "bad buy link(s): #{bad.join(", ")}" unless bad.empty?
+      end
+
+      # Covers: every image the page shows or swaps in must exist.
+      covers = html.scan(%r{\s(?:src|data-cover)="/(assets/images/books/[^"]*)"}).flatten.uniq
+      covers.each do |c|
+        if c.end_with?("/")
+          errs << "empty cover path #{c}"
+        elsif !File.size?(File.join(site, c))
+          errs << "cover #{c} missing"
+        end
+      end
+
+      abort errs.join("; ") unless errs.empty?
+      puts "#{books.size} book(s), #{hrefs.size} link(s), #{covers.size} cover(s)"
+    ' "$SITE" "$BOOKS_DATA" >"$tmp" 2>&1; then
+    pass "books.html/llms.txt match _data/books.yml ($(cat "$tmp"))"
+  else
+    fail "books.html invalid: $(tr '\n' ' ' <"$tmp")"
+  fi
+else
+  fail "cannot run books check (missing $BOOKS_DATA, books.html or llms.txt)"
 fi
 
 # --- posts.json feeds the newsletter announcer ----------------------------
@@ -490,22 +590,31 @@ else
 fi
 
 # --- home page product card ------------------------------------------------
-# One slide per product with a `home` block in _data/projects.yml. A missing
-# field renders as empty text or an empty CSS value rather than a build error.
+# One slide per product with a `home` block in _data/projects.yml or
+# _data/books.yml. A missing field renders as empty text or an empty CSS value
+# rather than a build error. A slide may link out over https or to a card on
+# /books.html (whose id must exist there), and its image may come from logos/
+# or books/; the check accepts either form for any slide.
 if err=$(ruby -e '
   site = ARGV[0]
   html = File.read(File.join(site, "index.html"))
   slides = html.scan(%r{<a class="product-slide[^"]*"(.*?)</a>}m).map(&:first)
+  books_path = File.join(site, "books.html")
+  books_html = File.exist?(books_path) ? File.read(books_path, encoding: "UTF-8") : ""
   abort "no product slides" if slides.empty?
   slides.each do |s|
     id = s[/data-product="([^"]*)"/, 1].to_s
     abort "a slide has no data-product" if id.empty?
     href = s[/href="([^"]*)"/, 1].to_s
-    abort "#{id} link #{href} is not https" unless href.start_with?("https://")
+    if (anchor = href[%r{\A/books\.html#(.+)\z}, 1])
+      abort "#{id} link #{href} has no matching card on books.html" unless books_html.include?(%Q(id="#{anchor}"))
+    else
+      abort "#{id} link #{href} is neither https nor a /books.html card" unless href.start_with?("https://")
+    end
     %w[--product-bg --product-fg --product-accent].each do |v|
       abort "#{id} colour #{v} missing" unless s =~ /#{v}: #[0-9A-Fa-f]{3,8};/
     end
-    logo = s[%r{src="/(assets/images/logos/[^"]+)"}, 1]
+    logo = s[%r{src="/(assets/images/(?:logos|books)/[^"]+)"}, 1]
     abort "#{id} has no logo" unless logo
     abort "#{id} logo #{logo} missing" unless File.size?(File.join(site, logo))
     { "name" => "product-name", "tagline" => "product-tagline", "cta" => "product-cta" }.each do |what, cls|

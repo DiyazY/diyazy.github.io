@@ -84,10 +84,24 @@
     }
 
     // 3. Homepage product card, then the HomeLab / Art / About tiles. A
-    // product slide is also an outbound link, so step 4 records that too.
+    // project's slide is also an outbound link, so step 4 records that too; a
+    // book's slide links to its card on /books.html and fires only this event.
     var product = target.closest('.product-slide');
     if (product) {
       capture('home_product_clicked', { product: product.getAttribute('data-product') });
+    }
+    // 3b. A buy link on /books.html (the featured button, a no-JS edition
+    // link, or a compact tile). books.js keeps the featured button's data-*
+    // in step with the chosen edition. has_asin=false means the link fell
+    // back to the author store or a search. Also outbound: step 4 records it.
+    var bookLink = target.closest('[data-book-buy]');
+    if (bookLink) {
+      capture('book_clicked', {
+        book: bookLink.getAttribute('data-book'),
+        edition: bookLink.getAttribute('data-edition'),
+        store: bookLink.getAttribute('data-store'),
+        has_asin: bookLink.getAttribute('data-asin') === 'true'
+      });
     }
     var tile = target.closest('.item-homelab, .item-art, .item-about');
     if (tile) {
@@ -100,7 +114,7 @@
       // fall through: not an outbound link, so nothing else fires
     }
 
-    // 4. Outbound links (GitHub, LinkedIn, Medium, busypipe, RSS elsewhere).
+    // 4. Outbound links: any http(s) link to another host.
     var link = target.closest('a[href]');
     if (link) {
       var href = link.href || '';

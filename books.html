@@ -1,0 +1,203 @@
+---
+layout: default
+title: Books
+description: "Books by Diyaz Yakubov on Amazon — a large-print family information organizer in US, Finland, Finnish and Swedish editions, plus notebooks and planners."
+---
+
+<link rel="stylesheet" href="{{ site.baseurl }}/assets/css/books.css">
+
+{%- comment -%}
+  Content lives in _data/books.yml. To add a book or an edition, edit that
+  file — no markup changes needed. Buy links come from _includes/book-url.html,
+  prices from _includes/book-price.html.
+
+  data-asin uses the same `asin and asin != ""` test as book-url.html (an
+  empty string is truthy in Liquid), so book_clicked's has_asin is true only
+  when the link really goes to the product page.
+{%- endcomment %}
+
+<div class="panel-container books-container">
+  <div class="books-content text-panel">
+
+    <div class="books-header">
+      <h1>Books</h1>
+      <p class="books-tagline">Practical paper books, printed on demand and sold on Amazon.</p>
+    </div>
+
+    {%- for shelf in site.data.books %}
+    <section class="books-shelf">
+      <h2 id="{{ shelf.shelf | slugify }}">{{ shelf.shelf }}</h2>
+
+      {%- if shelf.layout == 'featured' %}
+      {%- for book in shelf.items %}
+      {%- assign first = book.editions.first %}
+      {%- capture first_url %}{% include book-url.html edition=first %}{% endcapture %}
+      {%- capture first_price %}{% include book-price.html edition=first %}{% endcapture %}
+      {%- assign first_asin = false %}{% if first.asin and first.asin != "" %}{% assign first_asin = true %}{% endif %}
+      {%- assign first_cover = first.cover | default: book.cover %}
+      <article class="book-feature" id="{{ book.slug }}" data-book-editions>
+        <div class="book-cover-wrap">
+          <img class="book-cover" data-book-cover
+               src="{{ site.baseurl }}/assets/images/books/{{ first_cover }}"
+               alt="Cover of {{ first.title | escape }}" width="480" height="621" decoding="async">
+        </div>
+        <div class="book-info">
+          <h3>{{ book.name }}</h3>
+          <p class="book-pitch">{{ book.pitch }}</p>
+          {%- if book.description %}
+          <p class="book-description">{{ book.description }}</p>
+          {%- endif %}
+          {%- if book.points %}
+          <ul class="book-points">
+            {%- for point in book.points %}
+            <li>{{ point }}</li>
+            {%- endfor %}
+          </ul>
+          {%- endif %}
+          {%- if book.format %}
+          <p class="book-format">{{ book.format }}</p>
+          {%- endif %}
+
+          {%- comment -%}
+            Edition chips are hidden until assets/js/books.js runs. Without JS
+            the .edition-list below stays up and every edition is still a link.
+          {%- endcomment %}
+          {%- if book.editions.size > 1 %}
+          <div class="edition-chooser" role="group" aria-label="Choose an edition" hidden>
+            {%- for e in book.editions %}
+            {%- capture e_url %}{% include book-url.html edition=e %}{% endcapture %}
+            {%- capture e_price %}{% include book-price.html edition=e %}{% endcapture %}
+            <button type="button" class="edition-chip" lang="{{ e.lang }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                    data-url="{{ e_url }}" data-title="{{ e.title | escape }}" data-label="{{ e.label | escape }}"
+                    data-store="{{ e.store }}" data-price="{{ e_price }}" data-lang="{{ e.lang }}"
+                    data-asin="{% if e.asin and e.asin != "" %}true{% else %}false{% endif %}"
+                    data-cover="{{ site.baseurl }}/assets/images/books/{{ e.cover | default: book.cover }}">{{ e.label }}</button>
+            {%- endfor %}
+          </div>
+          {%- endif %}
+
+          <div class="book-buy" hidden>
+            <a class="book-buy-btn" data-book-buy data-book="{{ book.slug }}" data-edition="{{ first.label | escape }}"
+               data-store="{{ first.store }}" data-asin="{{ first_asin }}"
+               href="{{ first_url }}" target="_blank" rel="noopener">
+              Buy on Amazon.<span data-book-store>{{ first.store }}</span>
+            </a>
+            <span class="book-price" data-book-price>{{ first_price }}</span>
+            <span class="book-edition-title" data-book-title lang="{{ first.lang }}">{{ first.title }}</span>
+          </div>
+
+          <ul class="edition-list">
+            {%- for e in book.editions %}
+            {%- capture e_url %}{% include book-url.html edition=e %}{% endcapture %}
+            {%- capture e_price %}{% include book-price.html edition=e %}{% endcapture %}
+            <li>
+              <a data-book-buy data-book="{{ book.slug }}" data-edition="{{ e.label | escape }}" data-store="{{ e.store }}"
+                 data-asin="{% if e.asin and e.asin != "" %}true{% else %}false{% endif %}"
+                 href="{{ e_url }}" target="_blank" rel="noopener">
+                <strong lang="{{ e.lang }}">{{ e.label }}</strong> — <span lang="{{ e.lang }}">{{ e.title }}</span>
+              </a>
+              <span class="edition-meta">amazon.{{ e.store }}{% if e_price != "" %} · {{ e_price }}{% endif %}</span>
+            </li>
+            {%- endfor %}
+          </ul>
+        </div>
+      </article>
+      {%- endfor %}
+
+      {%- else %}
+      <div class="book-grid">
+        {%- for book in shelf.items %}
+        {%- assign first = book.editions.first %}
+        {%- capture first_url %}{% include book-url.html edition=first %}{% endcapture %}
+        {%- capture first_price %}{% include book-price.html edition=first %}{% endcapture %}
+        <a class="book-tile" id="{{ book.slug }}" href="{{ first_url }}" target="_blank" rel="noopener"
+           data-book-buy data-book="{{ book.slug }}" data-edition="{{ first.label | escape }}" data-store="{{ first.store }}"
+           data-asin="{% if first.asin and first.asin != "" %}true{% else %}false{% endif %}">
+          {%- if book.cover and book.cover != "" %}
+          <img class="book-tile-cover" src="{{ site.baseurl }}/assets/images/books/{{ book.cover }}" alt="" loading="lazy" decoding="async">
+          {%- else %}
+          <span class="book-plate" style="--plate: {{ book.color | default: '#2A2521' }};" aria-hidden="true">
+            <span class="book-plate-title">{{ book.name }}</span>
+          </span>
+          {%- endif %}
+          <span class="book-tile-body">
+            <span class="book-tile-name">{{ book.name }}</span>
+            <span class="book-tile-pitch">{{ book.pitch }}</span>
+            <span class="book-tile-meta">{% if first_price != "" %}{{ first_price }} · {% endif %}amazon.{{ first.store }} &rarr;</span>
+          </span>
+        </a>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+    </section>
+    {%- endfor %}
+
+    <p class="books-note">
+      Prices are list prices; Amazon's page shows the current one. Bought a book?
+      A short review on Amazon helps an independent author more than anything else.
+      All titles: <a href="{{ site.author.amazon_store }}" data-author-store target="_blank" rel="noopener">author page on Amazon</a>.
+    </p>
+
+  </div>
+</div>
+
+{%- comment -%}
+  One schema.org Book per title, each edition a workExample with its own
+  language, plus an Offer when the edition has a price and currency. Built with
+  jsonify so titles with quotes or accents stay valid JSON. check-build.sh
+  parses this block and checks names, prices and currencies.
+{%- endcomment %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Books by {{ site.author.name }}",
+  "itemListElement": [
+    {%- assign pos = 0 -%}
+    {%- for shelf in site.data.books -%}
+    {%- for book in shelf.items -%}
+    {%- assign pos = pos | plus: 1 -%}
+    {%- unless pos == 1 %},{% endunless %}
+    {
+      "@type": "ListItem",
+      "position": {{ pos }},
+      "item": {
+        "@type": "Book",
+        "name": {{ book.name | jsonify }},
+        "description": {{ book.pitch | jsonify }},
+        "url": {{ '/books.html#' | append: book.slug | absolute_url | jsonify }},
+        {%- if book.cover and book.cover != "" %}
+        "image": {{ '/assets/images/books/' | append: book.cover | absolute_url | jsonify }},
+        {%- endif %}
+        "author": { "@type": "Person", "name": {{ site.author.name | jsonify }}, "url": {{ site.url | jsonify }} },
+        "workExample": [
+          {%- for e in book.editions -%}
+          {%- capture e_url %}{% include book-url.html edition=e %}{% endcapture -%}
+          {%- unless forloop.first %},{% endunless %}
+          {
+            "@type": "Book",
+            "name": {{ e.title | jsonify }},
+            "inLanguage": {{ e.lang | jsonify }},
+            "bookFormat": "https://schema.org/Paperback",
+            "url": {{ e_url | jsonify }}
+            {%- if e.price and e.price != "" and e.currency -%},
+            "offers": {
+              "@type": "Offer",
+              "url": {{ e_url | jsonify }},
+              "price": {{ e.price | jsonify }},
+              "priceCurrency": {{ e.currency | jsonify }},
+              "availability": "https://schema.org/InStock"
+            }
+            {%- endif %}
+          }
+          {%- endfor %}
+        ]
+      }
+    }
+    {%- endfor -%}
+    {%- endfor %}
+  ]
+}
+</script>
+
+<script src="{{ site.baseurl }}/assets/js/books.js" defer></script>

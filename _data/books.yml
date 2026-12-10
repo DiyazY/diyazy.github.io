@@ -59,7 +59,7 @@
         insurance papers and the will are kept. A fill-in workbook for the day
         someone else has to find everything. Each country edition covers the
         papers families there actually have to find.
-      format: Paperback · 8.5 × 11 in · 98 pages · large print
+      format: Paperback · 8.5 × 11 in · 94–98 pages (by edition) · large print
       cover: hospital-organizer-en-us.webp
       points:
         - Two urgent pages for the first days in hospital
@@ -81,6 +81,16 @@
           price: "16.99"
           currency: USD
           cover: hospital-organizer-en-us.webp
+        - label: UK
+          title: If I'm in Hospital Tomorrow
+          lang: en
+          store: co.uk
+          cover: hospital-organizer-en-gb.webp
+        - label: Australia
+          title: If I'm in Hospital Tomorrow
+          lang: en
+          store: com.au
+          cover: hospital-organizer-en-au.webp
         - label: Finland (English)
           title: If I'm in Hospital Tomorrow
           lang: en

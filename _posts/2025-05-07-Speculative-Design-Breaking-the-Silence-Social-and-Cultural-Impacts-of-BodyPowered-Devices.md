@@ -3,7 +3,7 @@ layout: post
 author: Diyaz Yakubov
 title: "Speculative Design | Breaking the Silence: Social and Cultural Impacts of Body-Powered Devices"
 date: 2025-05-07 15:32:37 UTC
-background: /assets/images/posts/2025-05-07-Speculative-Design-Breaking-the-Silence-Social-and-Cultural-Impacts-of-BodyPowered-Devices/img-01.png
+background: /assets/images/posts/2025-05-07-Speculative-Design-Breaking-the-Silence-Social-and-Cultural-Impacts-of-BodyPowered-Devices/img-01.jpg
 excerpt_separator: <!--more-->
 tags: [fun, technology, speculative-design, future, biogas]
 original_link: https://medium.com/@diyaz.yakubov/speculative-design-breaking-the-silence-social-and-cultural-impacts-of-body-powered-devices-4f0e9f5b42bd?source=rss-ce9f85b2b690------2
@@ -61,7 +61,7 @@ If a “fart reactor” ever gained commercial traction, it might be championed 
 
 In some speculative futures, a personal biogas device could become a badge of environmental commitment. Much like driving a hybrid car can signal one’s values, wearing a body-powered device might project eco-savviness. Alternatively, it might remain niche, only championed by sustainability hobbyists or outliers comfortable challenging social&nbsp;norms.
 
-![It became a norm](/assets/images/posts/2025-05-07-Speculative-Design-Breaking-the-Silence-Social-and-Cultural-Impacts-of-BodyPowered-Devices/img-01.png)
+![It became a norm](/assets/images/posts/2025-05-07-Speculative-Design-Breaking-the-Silence-Social-and-Cultural-Impacts-of-BodyPowered-Devices/img-01.jpg)
 _It became a norm_
 
 ### 5. Looking&nbsp;Ahead

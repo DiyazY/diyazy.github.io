@@ -3,7 +3,7 @@ layout: post
 author: Diyaz Yakubov
 title: Supercharge Your .NET Development
 date: 2022-07-26 07:03:05 UTC
-background: /assets/images/posts/2022-07-26-Supercharge-YourNET-Development/img-01.png
+background: /assets/images/posts/2022-07-26-Supercharge-YourNET-Development/img-01.jpg
 excerpt_separator: <!--more-->
 tags: [system-architecture, ndepend, c4-model, architecture, dotnet]
 original_link: https://medium.com/@diyaz.yakubov/the-article-about-net-tools-196fc810a55c?source=rss-ce9f85b2b690------2
@@ -11,7 +11,7 @@ original_link: https://medium.com/@diyaz.yakubov/the-article-about-net-tools-196
 
 Usually, in small companies, people wear several roles. And quite often, among technical people, there is a person or group of people who is responsible for designing and evaluating the system architecture. <!--more-->Commonly, they share architecture and development activities (to some extent), hence, they have to zoom out/in on a system again and again to design the right abstractions on the right level. Of course, it is highly possible to miss the context between switching modes, especially, betwixt switching high-level design (services, modules, contracts, etc.) and low-level design (components, interfaces, classes, etc.). However, it is possible to be efficient on both sides if you reduce the inter switchings’ “mental payloads”. Modes are different, and they need different ways of thinking, e.g. fast/slow, profound/cherry-picking, etc. In this article, I will show my battle-tested set of tools that help me to cope with the problem of designing high-level architecture and low-level engineering stuff for&nbsp;.NET projects.
 
-![hero image](/assets/images/posts/2022-07-26-Supercharge-YourNET-Development/img-01.png)
+![hero image](/assets/images/posts/2022-07-26-Supercharge-YourNET-Development/img-01.jpg)
 
 Particularly, I want to cover the following questions:
 

@@ -141,3 +141,4 @@ _site_future
 # Subscribe Worker build output (wrangler dry-run bundle, local state)
 workers/subscribe/dist/
 .wrangler/
+__pycache__/

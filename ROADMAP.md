@@ -357,7 +357,7 @@ To enable comments, you need to:
     - [x] Focus-visible styles for keyboard navigation
     - [x] Proper button types and labels
     - [ ] Test with screen reader (manual task)
-    - [ ] Verify color contrast (manual task)
+    - [x] Verify color contrast: text tokens checked against WCAG AA in CI (`.github/scripts/contrast-test/`); muted text darkened (light) and lightened (dark) to pass
 
 - [x] **Structured data (SEO)**
     - [x] JSON-LD for WebSite (all pages)

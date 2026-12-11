@@ -73,6 +73,11 @@ jobs:
       - name: Test home-lab layout
         run: node --test '.github/scripts/homelab-test/*.test.mjs'
 
+      # WCAG AA (4.5:1) for the text colour tokens in assets/css/variables.css,
+      # light and dark. Node's built-in test runner, no packages.
+      - name: Test colour contrast
+        run: node --test '.github/scripts/contrast-test/*.test.mjs'
+
       # Proves the posts.json checks above still fail on bad input.
       - name: Test the build checks
         run: ./.github/scripts/check-build-test.sh _site

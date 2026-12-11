@@ -13,7 +13,7 @@
   /* Neutrals */
   --color-text: #333333;
   --color-text-light: #666666;
-  --color-text-muted: #888888;
+  --color-text-muted: #6b6b6b; /* WCAG AA (>= 4.5:1) on --color-bg and --color-bg-secondary, not on -tertiary */
 
   --color-bg: #ffffff;
   --color-bg-secondary: #f2f2f2;
@@ -96,7 +96,7 @@
 
   --color-text: #e5e5e5;
   --color-text-light: #b0b0b0;
-  --color-text-muted: #888888;
+  --color-text-muted: #9a9a9a;
 
   --color-bg: #1a1a1a;
   --color-bg-secondary: #2a2a2a;
@@ -133,7 +133,7 @@ html {
 
     --color-text: #e5e5e5;
     --color-text-light: #b0b0b0;
-    --color-text-muted: #888888;
+    --color-text-muted: #9a9a9a;
 
     --color-bg: #1a1a1a;
     --color-bg-secondary: #2a2a2a;

@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image
 
@@ -159,6 +160,40 @@ class PngToJpeg(unittest.TestCase):
         self.assertTrue(png.exists())
         self.assertFalse(png.with_suffix(".jpg").exists())
         self.assertIn("logo.png", post.read_text())
+
+    def test_colour_key_transparency_is_refused(self):
+        # RGB/L PNGs mark one colour transparent with a tRNS chunk, not an alpha band
+        for mode, key in (("RGB", (255, 255, 255)), ("L", 255)):
+            with self.subTest(mode=mode):
+                png = self.repo.path(f"assets/images/posts/p/key-{mode}.png")
+                im = Image.new(mode, (20, 20), key)
+                im.putpixel((0, 0), 0 if mode == "L" else (0, 0, 0))
+                im.save(png, transparency=key)
+                code, out = self.repo.run("png-to-jpeg", str(png))
+                self.assertEqual(code, 1, out)
+                self.assertIn("transparent", out)
+                self.assertTrue(png.exists())
+                self.assertFalse(png.with_suffix(".jpg").exists())
+
+    def test_failed_jpeg_write_leaves_references_and_png_alone(self):
+        png = self.repo.path("assets/images/posts/p/img-03.png")
+        Image.new("RGB", (20, 20)).save(png)
+        post = self.repo.path("_posts/b.md")
+        post.write_text("![x](/assets/images/posts/p/img-03.png)")
+        real_write = Path.write_bytes
+
+        def failing_write(self, data):
+            if self.suffix == ".jpg":
+                raise OSError("disk full")
+            return real_write(self, data)
+
+        with mock.patch.object(Path, "write_bytes", failing_write):
+            code, out = self.repo.run("png-to-jpeg", str(png))
+        self.assertEqual(code, 1, out)
+        self.assertIn("disk full", out)
+        self.assertIn("img-03.png", post.read_text())
+        self.assertTrue(png.exists())
+        self.assertFalse(png.with_suffix(".jpg").exists())
 
     def test_existing_jpeg_is_never_overwritten(self):
         png = self.repo.path("assets/images/posts/p/img-02.png")

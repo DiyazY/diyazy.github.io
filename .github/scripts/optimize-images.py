@@ -121,7 +121,7 @@ def fix_jpeg(path: Path) -> tuple[int, int] | None:
 def is_opaque(im: Image.Image) -> bool:
     if "A" in im.getbands():
         return im.getchannel("A").getextrema()[0] == 255
-    if im.mode == "P" and "transparency" in im.info:
+    if "transparency" in im.info:  # tRNS: a palette entry, or one colour in RGB/L mode
         return is_opaque(im.convert("RGBA"))
     return True
 
@@ -152,6 +152,15 @@ def png_to_jpeg(root: Path, png: Path) -> tuple[Path, int, int, list[Path]]:
             rgb.info["icc_profile"] = icc
         data = save_jpeg(rgb, PNG_TO_JPEG_QUALITY)
 
+    # Order matters: write the JPEG, then point references at it, and delete the
+    # PNG last, so a failure part-way never leaves a page linking a missing file.
+    old = png.stat().st_size
+    try:
+        jpg.write_bytes(data)
+    except OSError:
+        jpg.unlink(missing_ok=True)
+        raise
+
     old_ref = "/" + png.relative_to(root).as_posix()
     new_ref = "/" + jpg.relative_to(root).as_posix()
     rewritten = []
@@ -161,8 +170,6 @@ def png_to_jpeg(root: Path, png: Path) -> tuple[Path, int, int, list[Path]]:
             src.write_text(text.replace(old_ref, new_ref), encoding="utf-8", errors="surrogateescape")
             rewritten.append(src)
 
-    old = png.stat().st_size
-    jpg.write_bytes(data)
     png.unlink()
     return jpg, old, len(data), rewritten
 
@@ -175,6 +182,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     conv = sub.add_parser("png-to-jpeg")
     conv.add_argument("files", nargs="+", type=Path)
     args = parser.parse_args(argv)
+    root = root.resolve()  # input paths are resolved too; /var vs /private/var on macOS
 
     if args.command == "check":
         report = check(root)
@@ -205,6 +213,10 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             jpg, old, new, rewritten = png_to_jpeg(root, f if f.is_absolute() else Path.cwd() / f)
         except ValueError as e:
             print(f"skipped: {e}", file=sys.stderr)
+            status = 1
+            continue
+        except OSError as e:  # missing, unreadable or corrupt file; failed write
+            print(f"skipped: {f}: {e}", file=sys.stderr)
             status = 1
             continue
         total_old += old

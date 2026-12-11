@@ -347,7 +347,7 @@ To enable comments, you need to:
     - [x] Native lazy loading for images (loading="lazy")
     - [x] Async image decoding (decoding="async")
     - [x] Preload hints for critical CSS and JS
-    - [ ] Optimize and compress images (manual task)
+    - [x] Optimize and compress images (`.github/scripts/optimize-images.py`; screenshots kept as PNG)
     - [ ] Add service worker for offline support (optional)
 
 - [x] **Accessibility audit**

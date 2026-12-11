@@ -3,7 +3,7 @@ layout: post
 author: Diyaz Yakubov
 title: Understanding Memory Management - The Key to Efficient Programming in Any Language
 date: 2023-04-01 18:34:05 UTC
-background: /assets/images/posts/2023-04-01-Understanding-Memory-Management-The-Key-to-Efficient-Programming-in-Any-Language/img-01.png
+background: /assets/images/posts/2023-04-01-Understanding-Memory-Management-The-Key-to-Efficient-Programming-in-Any-Language/img-01.jpg
 excerpt_separator: <!--more-->
 tags: [chatgpt, memory-improvement, programming, garbage-collection, memory-management]
 original_link: https://medium.com/@diyaz.yakubov/understanding-memory-management-the-key-to-efficient-programming-in-any-language-2f21ee1d7569?source=rss-ce9f85b2b690------2
@@ -17,11 +17,11 @@ Memory management is a critical aspect of programming languages that involves al
 4. Pointers: In low-level programming languages such as C and C++, memory is managed using pointers. These are variables that store memory addresses, allowing the program to manipulate memory directly. However, incorrect use of pointers can lead to memory leaks and other&nbsp;errors.
 5. Memory safety: Memory safety refers to the prevention of memory-related errors such as buffer overflows, null pointer dereferences, and use-after-free errors. Programming languages that prioritize memory safety, such as Rust and Swift, use techniques such as ownership and borrow checking to ensure that memory is used correctly.
 
-![hero image](/assets/images/posts/2023-04-01-Understanding-Memory-Management-The-Key-to-Efficient-Programming-in-Any-Language/img-01.png)
+![hero image](/assets/images/posts/2023-04-01-Understanding-Memory-Management-The-Key-to-Efficient-Programming-in-Any-Language/img-01.jpg)
 
 **What is the main idea behind garbage collection? How does it&nbsp;work?**
 
-![Illustration of a robot sweeping with a push broom, like a garbage collector tidying memory](/assets/images/posts/2023-04-01-Understanding-Memory-Management-The-Key-to-Efficient-Programming-in-Any-Language/img-02.png)
+![Illustration of a robot sweeping with a push broom, like a garbage collector tidying memory](/assets/images/posts/2023-04-01-Understanding-Memory-Management-The-Key-to-Efficient-Programming-in-Any-Language/img-02.jpg)
 
 The main idea behind garbage collection is to automate the process of memory management in programming languages by automatically detecting and freeing memory that is no longer in use. This eliminates the need for programmers to manually allocate and deallocate memory, which can be error-prone and time-consuming.
 

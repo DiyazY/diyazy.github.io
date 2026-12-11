@@ -3,7 +3,7 @@ layout: post
 author: Diyaz Yakubov
 title: "Speculative Design | Beyond Farts: Other Human-Based Bioenergy Innovations"
 date: 2025-06-09 15:02:16 UTC
-background: /assets/images/posts/2025-06-09-Speculative-Design-Beyond-Farts-Other-HumanBased-Bioenergy-Innovations/img-01.png
+background: /assets/images/posts/2025-06-09-Speculative-Design-Beyond-Farts-Other-HumanBased-Bioenergy-Innovations/img-01.jpg
 excerpt_separator: <!--more-->
 tags: [fun, speculative-design, biogas, future, technology]
 original_link: https://medium.com/@diyaz.yakubov/speculative-design-beyond-farts-other-human-based-bioenergy-innovations-a8d89149d8b1?source=rss-ce9f85b2b690------2
@@ -64,7 +64,7 @@ Piezoelectric devices convert mechanical energy, such as footsteps or muscle mov
 **Impact**  
 Piezoelectric energy capture integrates seamlessly into daily routines, providing passive, continuous energy to support urban infrastructure and wearable technology.
 
-![Infographic of real-world bioenergy: microbial fuel cells fed by urine, sweat biofuel cells, and piezoelectric floors harvesting footsteps](/assets/images/posts/2025-06-09-Speculative-Design-Beyond-Farts-Other-HumanBased-Bioenergy-Innovations/img-01.png)
+![Infographic of real-world bioenergy: microbial fuel cells fed by urine, sweat biofuel cells, and piezoelectric floors harvesting footsteps](/assets/images/posts/2025-06-09-Speculative-Design-Beyond-Farts-Other-HumanBased-Bioenergy-Innovations/img-01.jpg)
 
 ### Why These Innovations Matter
 

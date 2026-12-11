@@ -3,7 +3,7 @@ layout: post
 author: Diyaz Yakubov
 title: "Speculative Design | Fart Reactor"
 date: 2025-03-10 16:07:14 UTC
-background: /assets/images/posts/2025-03-10-Speculative-Design-Fart-Reactor/img-01.png
+background: /assets/images/posts/2025-03-10-Speculative-Design-Fart-Reactor/img-01.jpg
 excerpt_separator: <!--more-->
 tags: [speculative-design, technology, fun, biogas, future]
 original_link: https://medium.com/@diyaz.yakubov/speculative-design-fart-reactor-35c1d7b6ef5b?source=rss-ce9f85b2b690------2
@@ -22,7 +22,7 @@ Patrons come and go, plugging in their phones and sipping lattes as data streams
 
 ### **Welcome to Our Speculative Design Series on the “Fart Reactor”!**
 
-![Concept of a Fart Reactor wearable device](/assets/images/posts/2025-03-10-Speculative-Design-Fart-Reactor/img-02.png)
+![Concept of a Fart Reactor wearable device](/assets/images/posts/2025-03-10-Speculative-Design-Fart-Reactor/img-02.jpg)
 _Concept of a Fart Reactor wearable device_
 
 This seven-part exploration turns a playful idea — capturing flatulence for clean energy — into a springboard for rethinking how we harness human biowaste. Using **speculative design** , we challenge taboos and pose fresh questions about technology, culture, and sustainability.

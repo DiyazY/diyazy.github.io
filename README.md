@@ -180,6 +180,19 @@ ruby ./medium_to_md.rb diyaz.yakubov ./_posts
 gem install feedjira httparty nokogiri reverse_markdown
 ```
 
+### Adding Images
+
+Images in `assets/images/` ship to readers unchanged, and posts show them at most 800 px wide. Before committing new images:
+
+```bash
+pip install Pillow
+python3 .github/scripts/optimize-images.py check        # JPEGs over 1600 px wide, or any image with GPS data
+python3 .github/scripts/optimize-images.py jpeg         # fix those JPEGs: rotate, scale to 1600 px wide, drop EXIF
+python3 .github/scripts/optimize-images.py png-to-jpeg assets/images/posts/<post>/img-01.png   # photo/illustration PNG -> JPEG, links updated
+```
+
+Keep screenshots of code or UI as PNG (JPEG blurs small text). Phone photos carry the place they were taken in their EXIF; `jpeg` removes it. Tests: `python3 -m unittest discover -s .github/scripts/optimize-images-test`.
+
 ## Deployment
 
 The site is automatically deployed to GitHub Pages when changes are pushed to the `main` branch.

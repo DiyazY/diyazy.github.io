@@ -46,7 +46,7 @@
   background-color: var(--color-bg-tertiary, rgba(42, 37, 33, 0.08));
   border-radius: 4px;
   font-size: 0.75em;
-  color: var(--color-text-muted, #888);
+  color: var(--color-text-light, #666); /* muted is under 4.5:1 on bg-tertiary */
   font-family: var(--font-family-mono, monospace);
   pointer-events: none;
 }

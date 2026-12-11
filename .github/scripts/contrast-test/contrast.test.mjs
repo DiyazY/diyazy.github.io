@@ -6,8 +6,9 @@
 // panels (--color-bg-secondary). Checked for the light theme, the dark theme set by
 // the toggle ([data-theme="dark"]) and the dark theme picked by the system preference.
 //
-// Not covered: the accent gold (brand colour, used for links and headings), the
-// translucent header/footer and --color-bg-tertiary (hover and tag fills).
+// On --color-bg-tertiary (hover and tag fills) only --color-text-light is checked.
+// Not covered: the accent gold (brand colour, used for links and headings) and the
+// translucent header/footer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -80,3 +81,19 @@ for (const [name, theme] of [['light', light], ['dark (toggle)', darkToggle], ['
 test('the system-preference dark theme repeats the toggle dark theme', () => {
   assert.deepEqual(Object.fromEntries(darkSystem), Object.fromEntries(darkToggle));
 });
+
+test('the system-preference theme sits inside a dark media query', () => {
+  assert.match(css, /@media\s*\(\s*prefers-color-scheme:\s*dark\s*\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{/);
+});
+
+// Tags and the search shortcut badge put --color-text-light on --color-bg-tertiary.
+// (Muted text is only ~4.35:1 there, so it must not be used on tertiary fills.)
+for (const [name, theme] of [['light', light], ['dark (toggle)', darkToggle], ['dark (system)', darkSystem]]) {
+  test(`${name}: --color-text-light on --color-bg-tertiary meets AA (${AA}:1)`, () => {
+    const fg = theme.get('--color-text-light');
+    const bg = theme.get('--color-bg-tertiary');
+    assert.ok(fg && bg, `--color-text-light or --color-bg-tertiary missing from the ${name} theme`);
+    const ratio = contrast(fg, bg);
+    assert.ok(ratio >= AA, `${fg} on ${bg} is ${ratio.toFixed(2)}:1, below ${AA}:1`);
+  });
+}

@@ -13,10 +13,10 @@
     "notify": "node scripts/notify.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.173.1"
   }
 }

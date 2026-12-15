@@ -70,7 +70,9 @@ import { prepareIndex, search, excerpt, highlight, escapeHtml } from './search-c
 
   // Perform search
   function performSearch() {
-    const query = searchInput.value.toLowerCase().trim();
+    // Not lower-cased here: search() and highlight() fold it exactly as they
+    // fold the index, which toLowerCase() on the whole string does not ("İ").
+    const query = searchInput.value.trim();
 
     if (query.length < 2) {
       searchResults.innerHTML = '';
@@ -87,7 +89,7 @@ import { prepareIndex, search, excerpt, highlight, escapeHtml } from './search-c
     // match count, before we cap the displayed list below. No-op if nothing is
     // listening, so this stays independent of whether analytics is loaded.
     document.dispatchEvent(new CustomEvent('site:search', {
-      detail: { query: query, resultsCount: matches.length }
+      detail: { query: query.toLowerCase(), resultsCount: matches.length }
     }));
 
     displayResults(matches.slice(0, 8), query); // Show at most 8 results

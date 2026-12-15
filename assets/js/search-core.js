@@ -12,12 +12,16 @@ const QUOTES = {
   '“': '"', '”': '"', '„': '"', '‟': '"', '″': '"',
 };
 
+// No-break spaces (kramdown writes &nbsp; as U+00A0) match a typed space.
+const SPACES = /[\u00a0\u202f]/;
+
 // Lower case with curly quotes made straight, one UTF-16 unit in for one out,
 // so an index into the folded string is the same index into the original.
 export function fold(text) {
   let out = '';
   for (const ch of String(text)) {
     if (QUOTES[ch]) { out += QUOTES[ch]; continue; }
+    if (SPACES.test(ch)) { out += ' '; continue; }
     const lower = ch.toLowerCase();
     out += lower.length === ch.length ? lower : ch;
   }

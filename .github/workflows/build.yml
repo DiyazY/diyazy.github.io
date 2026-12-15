@@ -22,11 +22,18 @@ on:
         type: boolean
         default: false
   # Weekly rollout of future-dated posts (e.g. the "After the Feed" series):
-  # rebuild every Wednesday 14:00 UTC so a post dated that morning reveals on
-  # its date. Scheduled runs use the default branch (main), so the deploy job
+  # rebuild every Wednesday so a post dated 08:00 UTC that day reveals on its
+  # date. Scheduled runs use the default branch (main), so the deploy job
   # (gated on refs/heads/main) publishes. If GitHub ever skips a run, trigger
   # this workflow manually (workflow_dispatch) to catch up.
+  #
+  # Two entries because GitHub starts scheduled runs late, sometimes by a day
+  # (the 14:00 run of 2 Dec 2026 started Thu 16:18). 08:17 is the main run
+  # (off the hour, when GitHub's queue is busiest); 14:00 is the fallback.
+  # Both are safe to run: the concurrency group below queues them one after
+  # the other, and notify skips any post that already has a broadcast.
   schedule:
+    - cron: '17 8 * * 3'
     - cron: '0 14 * * 3'
 
 permissions:

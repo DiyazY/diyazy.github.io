@@ -113,6 +113,36 @@
           currency: EUR
           cover: hospital-organizer-sv-fi.webp
 
+- shelf: For engineers
+  layout: featured
+  items:
+    - name: Decisions You Can Stand Behind
+      slug: architect-workbook
+      pitch: The software architect's workbook — six guided months on one real system, then a year of checklists, reviews and templates.
+      description: >
+        For engineers who already ship solid code and are now asked “how
+        should we build this?” Choose one system you know and spend six months
+        writing down what it needs: its boundaries, constraints, failure modes,
+        tests, release path, and the people who have to say yes. Then keep
+        going with routines and templates for the year in which you do the job.
+        It is the companion to the Architect Track, and works just as well
+        with a colleague or alone.
+      format: Paperback · 7 × 10 in · 218 pages
+      cover: architect-workbook-en-us.webp
+      points:
+        - A baseline, then six monthly modules with worksheets, recall questions and checklists
+        - 12 monthly reviews and 4 quarterly re-ratings for the year after
+        - 21 checklists, from design reviews and risky releases to incidents
+        - Blank decision records, SLO cards, estimates and more, with guidance for working with AI coding agents throughout
+      editions:
+        - label: US
+          title: "Decisions You Can Stand Behind: The Software Architect’s Workbook"
+          lang: en
+          store: com
+          asin: B0HW4T2FCF
+          price: "19.99"
+          currency: USD
+
 - shelf: Notebooks & planners
   layout: compact
   items:

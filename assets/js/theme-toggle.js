@@ -107,10 +107,10 @@
     }
 
     // Follow system preference changes until the visitor makes a choice
-    // (here or, via storage, in another tab)
-    systemDark.addEventListener('change', (e) => {
-      if (chosen || readStored()) return;
-      applyTheme(e.matches ? 'dark' : 'light');
+    // (here or, via storage, in another tab, whose choice is applied here)
+    systemDark.addEventListener('change', () => {
+      if (chosen) return;
+      applyTheme(getThemePreference());
     });
   }
 

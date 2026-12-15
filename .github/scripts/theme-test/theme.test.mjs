@@ -14,8 +14,9 @@ function classList() {
   return { add: (c) => set.add(c), remove: (c) => set.delete(c), has: (c) => set.has(c) };
 }
 
-// stored: initial localStorage contents ({} by default); blocked: storage throws.
-function load({ systemDark = false, stored = {}, blocked = false } = {}) {
+// stored: initial localStorage contents ({} by default); blocked: storage throws;
+// readyState 'loading' is what a script in <head> sees: call ready() for DOMContentLoaded.
+function load({ systemDark = false, stored = {}, blocked = false, readyState = 'complete' } = {}) {
   const attrs = {};
   const button = {
     attrs: {}, listeners: {},
@@ -32,15 +33,16 @@ function load({ systemDark = false, stored = {}, blocked = false } = {}) {
       postMessage: (msg, origin) => giscusMessages.push({ msg: JSON.parse(JSON.stringify(msg)), origin }),
     },
   };
+  let domReady;
   const document = {
-    readyState: 'complete',
+    readyState,
     documentElement: {
       setAttribute: (k, v) => { attrs[k] = v; },
       getAttribute: (k) => (k in attrs ? attrs[k] : null),
     },
     getElementById: (id) => (id === 'theme-toggle' ? button : null),
     querySelector: (sel) => (sel === 'iframe.giscus-frame' ? giscusFrame : null),
-    addEventListener() {},
+    addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') domReady = fn; },
   };
   const store = { ...stored };
   const writes = [];
@@ -70,6 +72,7 @@ function load({ systemDark = false, stored = {}, blocked = false } = {}) {
     store,
     writes,
     giscusMessages,
+    ready: () => domReady(),
     click: () => button.listeners.click(),
     system(dark) {
       media.matches = dark;
@@ -130,6 +133,27 @@ test('a choice stored by another tab stops system following here', () => {
   page.store['theme-preference'] = 'light';
   page.system(true);
   assert.equal(page.theme(), 'light');
+});
+
+test('a system change applies a different choice stored by another tab', () => {
+  const page = load({ systemDark: false });
+  page.store['theme-preference'] = 'dark';
+  page.system(true);
+  page.system(false);
+  assert.equal(page.theme(), 'dark');
+  assert.deepEqual(page.writes, []);
+});
+
+test('loaded in <head>: the button is set up at DOMContentLoaded with the current theme', () => {
+  const page = load({ systemDark: false, readyState: 'loading' });
+  assert.equal(page.theme(), 'light');
+  assert.equal(page.button.listeners.click, undefined);
+  page.system(true);
+  page.ready();
+  assert.equal(page.button.attrs['aria-label'], 'Switch to light mode');
+  page.click();
+  assert.equal(page.theme(), 'light');
+  assert.deepEqual(page.writes, [['theme-preference', 'light']]);
 });
 
 test('with storage blocked the page follows the system and the toggle works', () => {

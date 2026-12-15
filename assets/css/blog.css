@@ -47,7 +47,9 @@
 .tag-btn.active {
     background-color: var(--color-primary, #2a2521);
     border-color: var(--color-primary, #2a2521);
-    color: white;
+    /* --color-primary flips to near-white in dark mode, so the text takes the
+       page background, which always flips the other way. */
+    color: var(--color-bg, #fff);
 }
 
 /* Style for posts list */
@@ -185,7 +187,9 @@
 .page-btn.active {
     background-color: var(--color-primary, #2a2521);
     border-color: var(--color-primary, #2a2521);
-    color: white;
+    /* --color-primary flips to near-white in dark mode, so the text takes the
+       page background, which always flips the other way. */
+    color: var(--color-bg, #fff);
 }
 
 /* Responsive Design - Tablet */

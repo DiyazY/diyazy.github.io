@@ -36,9 +36,9 @@ All true, and nobody outside your team can act on it. Keep asking yourself "and 
 
 Now the sentence writes itself:
 
-> "Anna, I'd like you to choose by Friday: we spend two weeks on imports now, or support plans an extra person for the first week of each month."
+> "Anna, I'd like you to choose by Friday: we spend two weeks on imports now, or support plans an extra person for the first week of each month. If we do neither, new customers will be waiting again next month."
 
-There's no jargon in it and no drama. It also leaves the decision with the person whose decision it is.
+Anna is the who. Choosing is the what, Friday is the when, and the waiting customers are the cost. There's no jargon in it and no drama. It also leaves the decision with the person whose decision it is.
 
 If you can't fill a gap, that's useful too. No "who" means you haven't found the right person yet. No "when" may mean it can wait, and saying so honestly earns you trust for the next time.
 
@@ -64,7 +64,7 @@ I find that encouraging. You don't have to wait until your English, Finnish or S
 
 Pick one conversation that's already in your calendar, and one person in it.
 
-- Write the sentence, with all four gaps filled.
+- Write the sentence and see which gaps you can fill.
 - Say it first, before any background. Then stop and wait for their question.
 - At the end, ask the three questions and write down their words.
 

@@ -40,12 +40,12 @@ Pick the boring one. It's the one you'll be happiest to hand over.
 Take a sheet of paper and write the steps as if you were explaining them to a new colleague on their first day. Say you draft quotes from emails:
 
 1. Read the email and find what the customer wants, how much and by when.
-2. If something is missing, ask for it.
-3. Look up the prices.
+2. If something is missing, draft a question to the customer.
+3. Look up the prices in your price list.
 4. Fill in the template.
-5. Read it once as if you were the customer, then send it.
+5. Check the prices and quantities against your own list, read it once as if you were the customer, then send it.
 
-This takes perhaps twenty minutes, and it's useful even if you never automate anything. You'll see which steps are only copying and which ones need you. In this example, steps one to four could get help. Step five is yours.
+This takes perhaps twenty minutes, and it's useful even if you never automate anything. You'll see which steps are only copying and which ones need you. In this example, AI could help with steps one to four. Sending is yours: the question in step two and the quote in step five.
 
 ## Keep the last decision
 
@@ -53,18 +53,18 @@ That last step matters most. Let AI read, sort and draft. Keep the checking and 
 
 It's safer, because AI tools can be wrong in a very confident tone. It's also a kinder way to learn. When nothing leaves the house without your eyes on it, you can experiment without worrying, and a bad draft costs you a minute instead of a customer.
 
-The same goes for data. Before you paste anything in, ask whether you'd be comfortable with that company having it. If you aren't sure, use made-up names and numbers while you test. The routine will work just the same.
+The same goes for data. Your customers' details aren't only yours to share, so leave them out until you've checked the tool's settings and terms, and what you've promised your customers. Passwords, ID numbers and bank details never go in. While you test, made-up names and numbers work just as well.
 
 ## Try it this week
 
-Choose the routine, write down the steps, and run one real case through an AI tool by hand, with the private details changed. Give it your steps and your example of a good result, then see what comes back.
+Choose the routine, write down the steps, and run one real case through an AI tool by hand, with the private details changed. Give it your steps and one good quote you've sent before, also with the private details changed, then see what comes back.
 
-It may be clumsy. Notice which step went wrong, explain that step better, and try again. That's most of what people who build these systems do all day, including me.
+It may be clumsy. Notice which step went wrong, explain that step better, and try again. That's a big part of building these systems, for me too.
 
 ## If you'd rather not do it alone
 
-I've put together an [AI automation course](https://toptop.dev/ai-automation) for exactly this: six weeks, two hours a week, online, with up to eight people. You pick one routine from your own business, build a first version with simple rules, add AI with a human check, and test it on real cases. The goal is that you finish with one automation that works, and a page that explains how to switch it off. It's made for business owners in Finland and the people who look after a company's routines, and it's taught in Swedish or English. You don't need to code.
+I've put together an [AI automation course](https://toptop.dev/ai-automation) for exactly this: six weeks, two hours a week, online, with up to eight people. You pick one routine from your own business, build a first version with simple rules, add AI with a human check, and test it on real cases. The goal is that you finish with one automation that works, and a one-page description of how it works and how to switch it off. It's made for business owners in Finland and the people who look after a company's routines, and it's taught in Swedish or English. You don't need to code.
 
-If you haven't tried any AI tool yet, the three-hour [hands-on workshop](https://toptop.dev/ai-workshop) is a gentler place to begin. If there's no date listed when you look, you can register your interest for either one.
+If you haven't tried any AI tool yet, the three-hour [hands-on workshop](https://toptop.dev/ai-workshop) is a gentler place to begin. It's held in person in Uusimaa, or remotely if you book it for your own team. If there's no date listed when you look, you can register your interest for either one.
 
 Either way, you aren't late. You have a routine that bothers you and you know how it should be done. That's a good place to start.

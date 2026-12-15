@@ -1,4 +1,6 @@
-// Simple Jekyll Search
+// Simple Jekyll Search (a module, see _layouts/default.html)
+import { isSearchShortcut } from './shortcuts.js';
+
 (function() {
   'use strict';
 
@@ -30,7 +32,7 @@
 
     // Keyboard shortcut: / to focus search
     document.addEventListener('keydown', (e) => {
-      if (e.key === '/' && document.activeElement !== searchInput) {
+      if (isSearchShortcut(e)) {
         e.preventDefault();
         searchInput.focus();
       }

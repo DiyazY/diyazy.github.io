@@ -95,6 +95,10 @@ jobs:
       # Node's built-in test runner, no packages.
       - name: Test theme toggle
         run: node --test '.github/scripts/theme-test/*.test.mjs'
+      # Which key presses count as the site's shortcuts ("/" for search, arrows
+      # between posts). Node's built-in test runner, no packages.
+      - name: Test keyboard shortcuts
+        run: node --test '.github/scripts/shortcuts-test/*.test.mjs'
 
       # Proves the posts.json checks above still fail on bad input.
       - name: Test the build checks

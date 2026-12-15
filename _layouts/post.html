@@ -126,11 +126,10 @@ layout: default
         <div class="comments-section">
             <h3>Comments</h3>
             <script>
-                // Determine initial Giscus theme
+                // Initial Giscus theme: the one theme-toggle.js (loaded in
+                // <head>) already set, so no storage read here
                 (function() {
-                    const stored = localStorage.getItem('theme-preference');
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                    const theme = stored || (prefersDark ? 'dark' : 'light');
+                    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
                     document.write(`<script src="https://giscus.app/client.js"
                         data-repo="{{ site.author.github }}/{{ site.author.github }}.github.io"
                         data-repo-id="R_kgDOKyQobg"

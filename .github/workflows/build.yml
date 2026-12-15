@@ -90,6 +90,11 @@ jobs:
       - name: Test blog tag filter
         run: node --test '.github/scripts/blog-tags-test/*.test.mjs'
 
+      # Dark/light mode: follows the system until a click, and works with
+      # storage blocked. Runs assets/js/theme-toggle.js in node:vm with stubs.
+      # Node's built-in test runner, no packages.
+      - name: Test theme toggle
+        run: node --test '.github/scripts/theme-test/*.test.mjs'
       # Which key presses count as the site's shortcuts ("/" for search, arrows
       # between posts). Node's built-in test runner, no packages.
       - name: Test keyboard shortcuts

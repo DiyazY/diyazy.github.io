@@ -29,6 +29,19 @@ test('fold keeps every index in place', () => {
   assert.equal(fold('Don’t'), "don't");
 });
 
+test('a typed space finds a no-break space', () => {
+  const index = prepareIndex([post('A', 'it almost\u00a0wasn’t'), post('B', '10\u202fkm')]);
+  assert.deepEqual(titles(search(index, "almost wasn't")), ['A']);
+  assert.deepEqual(titles(search(index, '10 km')), ['B']);
+  assert.equal(highlight('almost\u00a0there', 'almost there'), '<mark>almost\u00a0there</mark>');
+});
+
+test('a query with a letter that grows in lower case finds itself', () => {
+  const index = prepareIndex([post('İstanbul', 'body')]);
+  assert.deepEqual(titles(search(index, 'İstanbul')), ['İstanbul']);
+  assert.equal(highlight('İstanbul', 'İSTANBUL'), '<mark>İstanbul</mark>');
+});
+
 test('highlight marks the original characters and escapes the rest', () => {
   assert.equal(highlight('Why I’m here', "i'm"), 'Why <mark>I’m</mark> here');
   assert.equal(highlight('a < b & c', 'b & c'), 'a &lt; <mark>b &amp; c</mark>');

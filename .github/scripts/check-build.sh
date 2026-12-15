@@ -483,6 +483,30 @@ else
   fail "posts.json missing from build"
 fi
 
+# --- search.json is the plain-text index behind the search box -------------
+# assets/js/search.js escapes what it renders, so an entity left in the index
+# (&amp; from strip_html) would show as "&amp;" and match "amp".
+# .github/scripts/check-build-test.sh proves these branches still fail.
+if [ -f "$SITE/search.json" ]; then
+  if ruby -rjson -e '
+      posts = (JSON.parse(File.read(ARGV[0])) rescue abort("not JSON"))
+      abort "not an array" unless posts.is_a?(Array)
+      abort "empty" if posts.empty?
+      posts.each_with_index do |p, i|
+        %w[title url content].each do |k|
+          abort "entry #{i} missing #{k}" if p[k].to_s.strip.empty?
+        end
+        e = p.values_at("title", "content").join(" ")[/&(amp|lt|gt|quot|#39|nbsp|[lr][sd]quo);/]
+        abort "entry #{i} holds HTML entity #{e}" if e
+      end
+      puts "#{posts.size} entries"
+    ' "$SITE/search.json" >"$tmp" 2>&1; then
+    pass "search.json valid ($(cat "$tmp"))"
+  else
+    fail "search.json invalid: $(cat "$tmp")"
+  fi
+fi
+
 # --- feed.xml parses and its item content uses absolute URLs --------------
 # RSS gives item content no base URL, so a root-relative href/src/poster is a
 # dead link or broken image in most readers. feed.xml rewrites them with

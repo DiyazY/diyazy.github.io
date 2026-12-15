@@ -100,6 +100,12 @@ jobs:
       - name: Test keyboard shortcuts
         run: node --test '.github/scripts/shortcuts-test/*.test.mjs'
 
+      # Matching, ranking and escaping behind the search box (curly and
+      # straight quotes match each other). Node's built-in test runner, no
+      # packages.
+      - name: Test site search
+        run: node --test '.github/scripts/search-test/*.test.mjs'
+
       # Proves the posts.json checks above still fail on bad input.
       - name: Test the build checks
         run: ./.github/scripts/check-build-test.sh _site

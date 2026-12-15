@@ -157,21 +157,20 @@ function copyLink() {
     navigator.clipboard.writeText(window.location.href);
     alert('Link copied to clipboard!');
 }
+</script>
 
+<script type="module">
 // Keyboard navigation
+import { postStep } from '{{ site.baseurl }}/assets/js/shortcuts.js';
+
 (function() {
     const prevLink = document.querySelector('.nav-prev:not(.disabled)');
     const nextLink = document.querySelector('.nav-next:not(.disabled)');
 
     document.addEventListener('keydown', (e) => {
-        // Don't trigger if user is typing in an input
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-
-        if (e.key === 'ArrowLeft' && prevLink) {
-            window.location.href = prevLink.href;
-        } else if (e.key === 'ArrowRight' && nextLink) {
-            window.location.href = nextLink.href;
-        }
+        const step = postStep(e);
+        const link = step < 0 ? prevLink : nextLink;
+        if (step && link) window.location.href = link.href;
     });
 
     // Add hint to navigation

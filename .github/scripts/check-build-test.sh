@@ -163,6 +163,32 @@ expect_books_fail "card missing" books.html 's.sub!(%q(id="sketchbook"), %q(id="
 expect_books_fail "book missing from llms.txt" llms.txt 's.sub!(/^- Sketchbook:.*\n/, "")' '"Sketchbook" missing from llms.txt'
 expect_books_fail "llms.txt without Books" llms.txt 's.sub!(/^## Books$/, "## Bookz")' "llms.txt missing ## Books"
 
+# expect_feed_fail <name> <ruby snippet editing `s`> <message>
+# Breaks feed.xml in a copy of the site, then expects
+# "FAIL  feed.xml invalid: <message>".
+expect_feed_fail() {
+  rm -rf "$work/site" && cp -R "$SITE" "$work/site"
+  ruby -e 'f = ARGV[0]; s = File.read(f, encoding: "UTF-8"); '"$2"' or abort; File.write(f, s)' "$work/site/feed.xml" \
+    || { printf '  FAIL  %s: fixture edit matched nothing\n' "$1"; fails=$((fails + 1)); return; }
+  if env -u CHECK_ALLOW_FUTURE "$REPO/.github/scripts/check-build.sh" "$work/site" > "$work/out" 2>&1; then
+    printf '  FAIL  %s: check-build.sh passed\n' "$1"; fails=$((fails + 1))
+  elif grep -F 'FAIL' "$work/out" | grep -qF -- "feed.xml invalid: $3"; then
+    printf '  ok    %s\n' "$1"
+  else
+    printf '  FAIL  %s: expected "%s" in:\n' "$1" "$3"; grep 'FAIL' "$work/out" | sed 's/^/          /'
+    fails=$((fails + 1))
+  fi
+}
+
+echo
+echo "Testing check-build.sh against a broken feed"
+# Injected into the first item rather than edited out of a real post, so the
+# fixtures keep working when today's posts leave the 20-item feed.
+expect_feed_fail "root-relative src" 's.sub!("<content:encoded><![CDATA[") { |m| m + %q(<img src="/assets/x.png">) }' 'root-relative or doubled URL(s): src="/assets/x.png"'
+expect_feed_fail "root-relative href" 's.sub!("<content:encoded><![CDATA[") { |m| m + %q(<a href="/x/">x</a>) }' 'root-relative or doubled URL(s): href="/x/"'
+expect_feed_fail "doubled host" 's.sub!("<content:encoded><![CDATA[") { |m| m + %q(<a href="https://diyaz.devhttps://diyaz.dev/x/">x</a>) }' 'root-relative or doubled URL(s): href="https://diyaz.devhttps://'
+expect_feed_fail "not well-formed" 's.sub!("</channel>", "")' "not well-formed"
+
 echo
 if [ "$fails" -gt 0 ]; then
   echo "$fails fixture(s) not caught"

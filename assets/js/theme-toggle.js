@@ -1,22 +1,50 @@
 // Theme Toggle - Dark/Light Mode
+//
+// Follows the system (prefers-color-scheme) until the visitor clicks the
+// toggle. Only that click stores a preference; a system change updates the
+// page without storing, so later system changes keep being followed.
+// Storage access is guarded: with storage blocked the page still follows the
+// system, and a click holds for the current page.
 (function() {
   'use strict';
 
   const STORAGE_KEY = 'theme-preference';
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  // The visitor's choice on this page, kept in memory too so it holds when
+  // storage is blocked.
+  let chosen = readStored();
+
+  // Stored choice, or null if none, unreadable or not 'dark'/'light'
+  function readStored() {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored === 'dark' || stored === 'light' ? stored : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function store(theme) {
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch (e) {
+      // Storage blocked: the choice lasts for this page only.
+    }
+  }
+
+  function systemTheme() {
+    return systemDark.matches ? 'dark' : 'light';
+  }
 
   // Get theme preference
   function getThemePreference() {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return stored;
-
-    // Check system preference
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return chosen || readStored() || systemTheme();
   }
 
-  // Set theme
-  function setTheme(theme) {
+  // Apply theme to the page, the button and Giscus (does not store)
+  function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(STORAGE_KEY, theme);
     updateToggleButton(theme);
     updateGiscusTheme(theme);
   }
@@ -51,12 +79,14 @@
     }
   }
 
-  // Toggle theme
+  // Toggle theme: the only place a preference is stored
   function toggleTheme() {
     const current = document.documentElement.getAttribute('data-theme') ||
                     getThemePreference();
     const next = current === 'dark' ? 'light' : 'dark';
-    setTheme(next);
+    chosen = next;
+    store(next);
+    applyTheme(next);
   }
 
   // Initialize
@@ -68,7 +98,7 @@
     // Wait for DOM to set up toggle button
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => {
-        updateToggleButton(theme);
+        updateToggleButton(document.documentElement.getAttribute('data-theme'));
         setupToggle();
       });
     } else {
@@ -76,11 +106,11 @@
       setupToggle();
     }
 
-    // Listen for system preference changes
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      if (!localStorage.getItem(STORAGE_KEY)) {
-        setTheme(e.matches ? 'dark' : 'light');
-      }
+    // Follow system preference changes until the visitor makes a choice
+    // (here or, via storage, in another tab)
+    systemDark.addEventListener('change', (e) => {
+      if (chosen || readStored()) return;
+      applyTheme(e.matches ? 'dark' : 'light');
     });
   }
 

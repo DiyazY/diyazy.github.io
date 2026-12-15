@@ -1,10 +1,12 @@
 // Simple Jekyll Search (a module, see _layouts/default.html)
 import { isSearchShortcut } from './shortcuts.js';
+import { prepareIndex, search, excerpt, highlight, escapeHtml } from './search-core.js';
 
 (function() {
   'use strict';
 
   let searchIndex = [];
+  let indexLoad = null;
   let searchInput, searchResults, searchWrapper;
 
   // Initialize search
@@ -15,16 +17,11 @@ import { isSearchShortcut } from './shortcuts.js';
 
     if (!searchInput || !searchResults) return;
 
-    // Load search index
-    fetch('/search.json')
-      .then(response => response.json())
-      .then(data => {
-        searchIndex = data;
-      })
-      .catch(err => console.error('Error loading search index:', err));
-
-    // Event listeners
+    // Event listeners. The index holds every post in full, so it is fetched
+    // on first use of the box rather than on every page load.
+    searchInput.addEventListener('input', loadIndex);
     searchInput.addEventListener('input', debounce(performSearch, 200));
+    searchInput.addEventListener('focus', loadIndex);
     searchInput.addEventListener('focus', () => searchWrapper?.classList.add('focused'));
     searchInput.addEventListener('blur', () => {
       setTimeout(() => searchWrapper?.classList.remove('focused'), 200);
@@ -53,6 +50,24 @@ import { isSearchShortcut } from './shortcuts.js';
     });
   }
 
+  // Fetch search.json once. A failed fetch may be retried on the next use.
+  function loadIndex() {
+    if (!indexLoad) {
+      indexLoad = fetch('/search.json')
+        .then(response => response.json())
+        .then(data => {
+          searchIndex = prepareIndex(data);
+          // A query typed while the index was on its way gets its results now.
+          if (searchInput.value.trim().length >= 2) performSearch();
+        })
+        .catch(err => {
+          indexLoad = null;
+          console.error('Error loading search index:', err);
+        });
+    }
+    return indexLoad;
+  }
+
   // Perform search
   function performSearch() {
     const query = searchInput.value.toLowerCase().trim();
@@ -63,12 +78,10 @@ import { isSearchShortcut } from './shortcuts.js';
       return;
     }
 
-    const matches = searchIndex.filter(item => {
-      const titleMatch = item.title.toLowerCase().includes(query);
-      const contentMatch = item.content.toLowerCase().includes(query);
-      const tagsMatch = item.tags && item.tags.toLowerCase().includes(query);
-      return titleMatch || contentMatch || tagsMatch;
-    });
+    // Until the index arrives, loadIndex() re-runs this search.
+    if (!searchIndex.length) return;
+
+    const matches = search(searchIndex, query); // title matches first
 
     // Let analytics (assets/js/analytics.js) observe the search with the true
     // match count, before we cap the displayed list below. No-op if nothing is
@@ -88,46 +101,17 @@ import { isSearchShortcut } from './shortcuts.js';
       return;
     }
 
-    const html = results.map(item => {
-      const excerpt = getExcerpt(item.content, query);
-      return `
-        <a href="${item.url}" class="search-result-item">
-          <div class="search-result-title">${highlightMatch(item.title, query)}</div>
-          <div class="search-result-excerpt">${highlightMatch(excerpt, query)}</div>
-          ${item.date ? `<div class="search-result-date">${item.date}</div>` : ''}
+    // Plain text from search.json, escaped here (highlight escapes too).
+    const html = results.map(item => `
+        <a href="${escapeHtml(item.url)}" class="search-result-item">
+          <div class="search-result-title">${highlight(item.title, query)}</div>
+          <div class="search-result-excerpt">${highlight(excerpt(item.content, query), query)}</div>
+          ${item.date ? `<div class="search-result-date">${escapeHtml(item.date)}</div>` : ''}
         </a>
-      `;
-    }).join('');
+      `).join('');
 
     searchResults.innerHTML = html;
     searchResults.classList.add('visible');
-  }
-
-  // Get excerpt around the query match
-  function getExcerpt(content, query) {
-    const index = content.toLowerCase().indexOf(query);
-    if (index === -1) return content.substring(0, 120) + '...';
-
-    const start = Math.max(0, index - 40);
-    const end = Math.min(content.length, index + query.length + 80);
-    let excerpt = content.substring(start, end);
-
-    if (start > 0) excerpt = '...' + excerpt;
-    if (end < content.length) excerpt = excerpt + '...';
-
-    return excerpt;
-  }
-
-  // Highlight matching text
-  function highlightMatch(text, query) {
-    if (!query) return text;
-    const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
-    return text.replace(regex, '<mark>$1</mark>');
-  }
-
-  // Escape regex special characters
-  function escapeRegex(string) {
-    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   // Debounce function

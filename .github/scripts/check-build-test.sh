@@ -189,6 +189,26 @@ expect_feed_fail "root-relative href" 's.sub!("<content:encoded><![CDATA[") { |m
 expect_feed_fail "doubled host" 's.sub!("<content:encoded><![CDATA[") { |m| m + %q(<a href="https://diyaz.devhttps://diyaz.dev/x/">x</a>) }' 'root-relative or doubled URL(s): href="https://diyaz.devhttps://'
 expect_feed_fail "not well-formed" 's.sub!("</channel>", "")' "not well-formed"
 
+# expect_search_fail <name> <search.json content> <message>
+expect_search_fail() {
+  rm -rf "$work/site" && cp -R "$SITE" "$work/site"
+  printf '%s' "$2" > "$work/site/search.json"
+  if env -u CHECK_ALLOW_FUTURE "$REPO/.github/scripts/check-build.sh" "$work/site" > "$work/out" 2>&1; then
+    printf '  FAIL  %s: check-build.sh passed\n' "$1"; fails=$((fails + 1))
+  elif grep -F 'FAIL' "$work/out" | grep -qF -- "search.json invalid: $3"; then
+    printf '  ok    %s\n' "$1"
+  else
+    printf '  FAIL  %s: expected "%s" in:\n' "$1" "$3"; grep 'FAIL' "$work/out" | sed 's/^/          /'
+    fails=$((fails + 1))
+  fi
+}
+
+echo
+echo "Testing check-build.sh against a broken search index"
+expect_search_fail "not JSON" '[{"title": "A",}]' "not JSON"
+expect_search_fail "entity left in content" '[{"title":"A","url":"/a.html","content":"Tom &amp; Jerry"}]' "entry 0 holds HTML entity &amp;"
+expect_search_fail "missing content" '[{"title":"A","url":"/a.html","content":""}]' "entry 0 missing content"
+
 echo
 if [ "$fails" -gt 0 ]; then
   echo "$fails fixture(s) not caught"

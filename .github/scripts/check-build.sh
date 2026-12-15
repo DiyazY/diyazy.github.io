@@ -483,6 +483,29 @@ else
   fail "posts.json missing from build"
 fi
 
+# --- feed.xml parses and its item content uses absolute URLs --------------
+# RSS gives item content no base URL, so a root-relative href/src/poster is a
+# dead link or broken image in most readers. feed.xml rewrites them with
+# Liquid; this catches a regression, a doubled host, or a feed that stopped
+# being well-formed XML. Protocol-relative "//" URLs are fine. -W0 because
+# loading rexml can make RubyGems print warnings that bury the abort message.
+if [ -f "$SITE/feed.xml" ]; then
+  if ruby -W0 -rrexml/document -e '
+      doc = (REXML::Document.new(File.read(ARGV[0])) rescue abort("not well-formed: #{$!.message.lines.first.strip}"))
+      bodies = REXML::XPath.match(doc, "//item/content:encoded").map(&:text).compact
+      abort "no item content" if bodies.empty?
+      bad = bodies.join.scan(%r{\b(?:href|src|poster|srcset)="(?:/(?!/)|https?://[^/"]+https?:)[^"]*"}).uniq
+      abort "root-relative or doubled URL(s): #{bad.first(3).join(" ")}" unless bad.empty?
+      puts "#{bodies.size} items"
+    ' "$SITE/feed.xml" >"$tmp" 2>&1; then
+    pass "feed.xml valid ($(cat "$tmp"))"
+  else
+    fail "feed.xml invalid: $(cat "$tmp")"
+  fi
+else
+  fail "feed.xml missing from build"
+fi
+
 # --- subscribe form follows the subscribe.enabled switch ------------------
 # Disabled: no page may render it. Enabled: every post must, and the public
 # Turnstile site key must be set or the form can never get a token. The switch

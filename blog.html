@@ -35,7 +35,7 @@ description: "Articles about software development, DIY projects, home lab experi
                 {% assign words = post.content | strip_html | number_of_words %}
                 {% assign read_time = words | divided_by: 200 %}
                 {% if read_time < 1 %}{% assign read_time = 1 %}{% endif %}
-                <li class="post-item" data-tags="{{ post.tags | join: ' ' | downcase }}">
+                <li class="post-item" data-tags="{{ post.tags | jsonify | escape }}">
                     {% if post.background %}
                     <a href="{{ post.url }}" class="post-thumbnail" aria-label="Read {{ post.title }}">
                         <img src="{{ post.background }}" alt="" loading="lazy" decoding="async">
@@ -70,7 +70,9 @@ description: "Articles about software development, DIY projects, home lab experi
     </div>
 </div>
 
-<script>
+<script type="module">
+import { hasTag } from '{{ site.baseurl }}/assets/js/blog-tags.js';
+
 (function() {
     const tagButtons = document.querySelectorAll('.tag-btn');
     const postItems = Array.from(document.querySelectorAll('.post-item'));
@@ -105,7 +107,7 @@ description: "Articles about software development, DIY projects, home lab experi
         if (tag === 'all') {
             filteredPosts = postItems;
         } else {
-            filteredPosts = postItems.filter(post => post.dataset.tags.includes(tag));
+            filteredPosts = postItems.filter(post => hasTag(post.dataset.tags, tag));
         }
         currentPage = 1;
 

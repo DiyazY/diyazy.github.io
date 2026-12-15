@@ -589,6 +589,32 @@ else
   fail "index.html HomeLab tile does not link to /homelab.html"
 fi
 
+# --- blog tag filter data -------------------------------------------------
+# The ?tag= filter reads each post's data-tags as a JSON list (see
+# assets/js/blog-tags.js, unit-tested in blog-tags-test/). Anything else parses
+# as "no tags", so a Liquid slip would empty every tag link without an error.
+# Check the rendered attributes and that the module blog.html imports ships.
+if err=$(ruby -rcgi -rjson -e '
+    site = ARGV[0]
+    html = File.read(File.join(site, "blog.html"))
+    attrs = html.scan(/<li class="post-item" data-tags="([^"]*)"/).flatten
+    abort "no post items" if attrs.empty?
+    tagged = 0
+    attrs.each_with_index do |a, i|
+      list = JSON.parse(CGI.unescapeHTML(a)) rescue abort("post #{i} data-tags is not JSON: #{a}")
+      abort "post #{i} data-tags is not a list of strings: #{a}" unless list.is_a?(Array) && list.all?(String)
+      tagged += 1 unless list.empty?
+    end
+    abort "no post carries a tag" if tagged.zero?
+    src = html[%r!import \{[^}]*\} from .(/assets/js/blog-tags\.js).!, 1]
+    abort "blog.html does not import /assets/js/blog-tags.js" unless src
+    abort "#{src} missing from the build" unless File.size?(File.join(site, src))
+  ' "$SITE" 2>&1); then
+  pass "blog tag filter data is valid"
+else
+  fail "blog tag filter invalid: $err"
+fi
+
 # --- home page product card ------------------------------------------------
 # One slide per product with a `home` block in _data/projects.yml or
 # _data/books.yml. A missing field renders as empty text or an empty CSS value

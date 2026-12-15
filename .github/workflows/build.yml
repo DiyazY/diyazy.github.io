@@ -85,6 +85,11 @@ jobs:
       - name: Test colour contrast
         run: node --test '.github/scripts/contrast-test/*.test.mjs'
 
+      # Whole-tag matching behind the /blog.html?tag= filter. Node's built-in
+      # test runner, no packages.
+      - name: Test blog tag filter
+        run: node --test '.github/scripts/blog-tags-test/*.test.mjs'
+
       # Proves the posts.json checks above still fail on bad input.
       - name: Test the build checks
         run: ./.github/scripts/check-build-test.sh _site

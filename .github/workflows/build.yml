@@ -106,6 +106,13 @@ jobs:
       - name: Test site search
         run: node --test '.github/scripts/search-test/*.test.mjs'
 
+      # Share buttons on posts: the copy button says "Link copied" only when
+      # it was (clipboard API, then a textarea fallback), and every post's X
+      # link in the _site built above parses to its whole title and URL.
+      # Node's built-in test runner, no packages.
+      - name: Test share buttons
+        run: node --test '.github/scripts/share-test/*.test.mjs'
+
       # Proves the posts.json checks above still fail on bad input.
       - name: Test the build checks
         run: ./.github/scripts/check-build-test.sh _site

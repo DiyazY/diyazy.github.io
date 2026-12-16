@@ -20,10 +20,10 @@ description: "Articles about software development, DIY projects, home lab experi
         {% endfor %}
         {% assign sorted_tags = all_tags | sort %}
 
-        <div class="tag-filter">
-            <button class="tag-btn active" data-tag="all">All</button>
+        <div class="tag-filter" role="group" aria-label="Filter posts by tag">
+            <button class="tag-btn active" data-tag="all" aria-pressed="true">All</button>
             {% for tag in sorted_tags %}
-                <button class="tag-btn" data-tag="{{ tag | downcase }}">{{ tag }}</button>
+                <button class="tag-btn" data-tag="{{ tag | downcase }}" aria-pressed="false">{{ tag }}</button>
             {% endfor %}
         </div>
     </div>
@@ -58,7 +58,7 @@ description: "Articles about software development, DIY projects, home lab experi
         </ul>
 
         <!-- Pagination -->
-        <div class="pagination" id="pagination"></div>
+        <nav class="pagination" id="pagination" aria-label="Blog pages"></nav>
         <p class="no-posts-message" style="display: none;">No posts found with this tag.</p>
     </div>
 
@@ -71,57 +71,64 @@ description: "Articles about software development, DIY projects, home lab experi
 </div>
 
 <script type="module">
-import { hasTag } from '{{ site.baseurl }}/assets/js/blog-tags.js';
+import { hasTag, pageCount, clampPage, readListState, listUrl } from '{{ site.baseurl }}/assets/js/blog-tags.js';
 
 (function() {
     const tagButtons = document.querySelectorAll('.tag-btn');
     const postItems = Array.from(document.querySelectorAll('.post-item'));
     const noPostsMessage = document.querySelector('.no-posts-message');
     const paginationContainer = document.getElementById('pagination');
+    const postsList = document.getElementById('posts-list');
 
     const POSTS_PER_PAGE = 5;
     let currentPage = 1;
     let currentTag = 'all';
     let filteredPosts = postItems;
 
-    // Get tag from URL
-    function getTagFromUrl() {
-        const params = new URLSearchParams(window.location.search);
-        return params.get('tag')?.toLowerCase() || 'all';
-    }
-
-    // Update URL without reload
-    function updateUrl(tag) {
-        const url = new URL(window.location);
-        if (tag === 'all') {
-            url.searchParams.delete('tag');
-        } else {
-            url.searchParams.set('tag', tag);
+    // Tag and page live in the URL (?tag=ai&page=2), so Back, reload and
+    // links all restore them. Push only when the URL really changes.
+    function pushState() {
+        const url = listUrl(window.location.href, { tag: currentTag, page: currentPage });
+        if (url !== window.location.href) {
+            history.pushState(null, '', url);
         }
-        history.pushState({tag}, '', url);
     }
 
-    // Filter by tag
-    function filterByTag(tag, updateHistory = true) {
+    // Show `tag` on page `rawPage` (clamped to the pages that exist).
+    function showList(tag, rawPage) {
         currentTag = tag;
         if (tag === 'all') {
             filteredPosts = postItems;
         } else {
             filteredPosts = postItems.filter(post => hasTag(post.dataset.tags, tag));
         }
-        currentPage = 1;
+        currentPage = clampPage(rawPage, pageCount(filteredPosts.length, POSTS_PER_PAGE));
 
         // Update active button
         tagButtons.forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.tag === tag);
+            const active = btn.dataset.tag === tag;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
         });
-
-        if (updateHistory) {
-            updateUrl(tag);
-        }
 
         renderPosts();
         renderPagination();
+    }
+
+    // Show the list as the URL describes it. A bad ?page= is clamped for
+    // display only; the URL and history are left as they are.
+    function showFromUrl() {
+        const { tag, page } = readListState(window.location.search);
+        const focusedPost = document.activeElement?.closest('.post-item');
+        showList(tag, page);
+        // Back or Forward can hide the post that has focus: move focus to the
+        // first post shown, or to the chosen tag when there are no posts.
+        if (focusedPost?.style.display === 'none') {
+            const first = filteredPosts[(currentPage - 1) * POSTS_PER_PAGE];
+            const target = first?.querySelector('.post-title-link')
+                ?? document.querySelector('.tag-btn[aria-pressed="true"]');
+            target?.focus({ preventScroll: true });
+        }
     }
 
     // Render posts for current page
@@ -137,53 +144,60 @@ import { hasTag } from '{{ site.baseurl }}/assets/js/blog-tags.js';
 
     // Render pagination
     function renderPagination() {
-        const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE);
+        // The buttons are rebuilt, so a focused one would be lost to <body>:
+        // put focus back on the current page button instead.
+        const hadFocus = paginationContainer.contains(document.activeElement);
+        const totalPages = pageCount(filteredPosts.length, POSTS_PER_PAGE);
         if (totalPages <= 1) {
             paginationContainer.innerHTML = '';
+            if (hadFocus) document.querySelector('.tag-btn[aria-pressed="true"]')?.focus({ preventScroll: true });
             return;
         }
 
         let html = '';
         if (currentPage > 1) {
-            html += `<button class="page-btn" data-page="${currentPage - 1}">&larr; Prev</button>`;
+            html += `<button class="page-btn" data-page="${currentPage - 1}" aria-label="Previous page">&larr; Prev</button>`;
         }
 
         for (let i = 1; i <= totalPages; i++) {
-            html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+            const current = i === currentPage;
+            html += `<button class="page-btn ${current ? 'active' : ''}" data-page="${i}" aria-label="Page ${i}"${current ? ' aria-current="page"' : ''}>${i}</button>`;
         }
 
         if (currentPage < totalPages) {
-            html += `<button class="page-btn" data-page="${currentPage + 1}">Next &rarr;</button>`;
+            html += `<button class="page-btn" data-page="${currentPage + 1}" aria-label="Next page">Next &rarr;</button>`;
         }
 
         paginationContainer.innerHTML = html;
+        if (hadFocus) paginationContainer.querySelector('[aria-current="page"]').focus({ preventScroll: true });
 
         // Add event listeners
         paginationContainer.querySelectorAll('.page-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                currentPage = parseInt(btn.dataset.page);
-                renderPosts();
-                renderPagination();
-                document.querySelector('.posts-list').scrollIntoView({ behavior: 'smooth' });
+                showList(currentTag, btn.dataset.page);
+                pushState();
+                // Focus the first post of the new page, so keyboard and
+                // screen reader users start where the new posts begin.
+                const first = filteredPosts[(currentPage - 1) * POSTS_PER_PAGE];
+                first?.querySelector('.post-title-link')?.focus({ preventScroll: true });
+                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                postsList.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
             });
         });
     }
 
-    // Tag button listeners
+    // Tag button listeners: a new tag starts on page 1.
     tagButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            filterByTag(btn.dataset.tag);
+            showList(btn.dataset.tag, 1);
+            pushState();
         });
     });
 
     // Handle browser back/forward
-    window.addEventListener('popstate', (e) => {
-        const tag = e.state?.tag || getTagFromUrl();
-        filterByTag(tag, false);
-    });
+    window.addEventListener('popstate', showFromUrl);
 
-    // Initial render with URL tag
-    const initialTag = getTagFromUrl();
-    filterByTag(initialTag, false);
+    // Initial render from the URL
+    showFromUrl();
 })();
 </script>

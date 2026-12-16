@@ -33,13 +33,13 @@ _Speculative Design | Design Challenges: Comfort, efficiency, and privacy conce
 
 ### References
 
-[1]: “[Stretchable thermoelectric generators with enhanced output by infrared&nbsp;…](https://www.sciencedirect.com/science/article/pii/S1385894722052287)”
+[1] “[Stretchable thermoelectric generators with enhanced output by infrared&nbsp;…](https://www.sciencedirect.com/science/article/pii/S1385894722052287)”
 
-[2]: “[Flexible thermoelectric generator and energy management&nbsp;… — Nature](https://www.nature.com/articles/s41378-023-00583-3.pdf)”
+[2] “[Flexible thermoelectric generator and energy management&nbsp;… — Nature](https://www.nature.com/articles/s41378-023-00583-3.pdf)”
 
-[3]: “[Textile filter testing shows promise for carbon&nbsp;capture](https://www.sciencedaily.com/releases/2022/06/220606134435.htm)”
+[3] “[Textile filter testing shows promise for carbon&nbsp;capture](https://www.sciencedaily.com/releases/2022/06/220606134435.htm)”
 
-[4]:[Wearable Biofuel Cells Produce Electricity from&nbsp;Lactate](https://www.techbriefs.com/component/content/article/40800-wearable-biofuel-cells-produce-electricity-from-lactate)
+[4] [Wearable Biofuel Cells Produce Electricity from&nbsp;Lactate](https://www.techbriefs.com/component/content/article/40800-wearable-biofuel-cells-produce-electricity-from-lactate)
 
 [5] [Why Sweat Will Power Your Next&nbsp;Wearable](https://spectrum.ieee.org/why-sweat-will-power-your-next-wearable)
 

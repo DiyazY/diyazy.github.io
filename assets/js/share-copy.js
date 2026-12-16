@@ -9,9 +9,11 @@ export const COPIED = 'Link copied';
 export const FAILED = "Couldn't copy. The link is in the address bar.";
 
 // The old way: select text in a hidden textarea and copy the selection.
-// execCommand returns false (or throws) when the browser refuses.
+// execCommand returns false (or throws) when the browser refuses. Selecting
+// takes the focus, so it goes back to where it was.
 function copyWithTextarea(text, doc) {
   if (!doc?.body || typeof doc.execCommand !== 'function') return false;
+  const focused = doc.activeElement;
   const area = doc.createElement('textarea');
   area.value = text;
   area.setAttribute('readonly', '');
@@ -28,6 +30,7 @@ function copyWithTextarea(text, doc) {
     return false;
   } finally {
     area.remove();
+    focused?.focus?.();
   }
 }
 
@@ -59,11 +62,9 @@ export function wireCopyButton(button, status, env = {}) {
   button.addEventListener('click', async () => {
     const url = button.getAttribute('data-url') || doc?.location?.href || '';
     // Cleared first so an earlier "Link copied" never stands next to a
-    // failed attempt, and a repeated message is announced again.
+    // failed attempt.
     status.textContent = '';
     const ok = await copyText(url, { clipboard, document: doc });
-    // The textarea fallback takes the focus; give it back to the button.
-    if (doc?.activeElement !== button) button.focus?.();
     status.textContent = ok ? COPIED : FAILED;
     // Success fades after a moment; the failure hint stays until next click.
     if (ok && later) {

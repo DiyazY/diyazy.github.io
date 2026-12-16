@@ -43,6 +43,7 @@ function setup({ clipboard = 'ok', execCommand = 'ok' } = {}) {
     addEventListener: (type, fn) => { if (type === 'click') onClick = fn; },
     focus() { this.focused++; },
   };
+  doc.activeElement = button;
   const status = { textContent: '' };
   const timers = [];
   wireCopyButton(button, status, {
@@ -53,9 +54,11 @@ function setup({ clipboard = 'ok', execCommand = 'ok' } = {}) {
 
 test('copied with the clipboard API: says so, no fallback', async () => {
   const s = setup();
+  s.doc.activeElement = null; // Safari doesn't focus a clicked button
   await s.click();
   assert.deepEqual(s.log.clipboard, [URL_]);
   assert.equal(s.log.fallback.length, 0);
+  assert.equal(s.button.focused, 0, 'focus is left alone');
   assert.equal(s.status.textContent, COPIED);
   // The message clears itself after a moment.
   assert.equal(s.timers.length, 1);

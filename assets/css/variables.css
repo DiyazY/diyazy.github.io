@@ -9,6 +9,7 @@
   --color-accent: #c9a227;
   --color-accent-light: #d4b54a;
   --color-accent-dark: #a8861f;
+  --color-on-accent: #1a1815; /* labels on gold fills, incl. --color-accent-dark hover (AA in every theme) */
 
   /* Neutrals */
   --color-text: #333333;
@@ -93,6 +94,7 @@
   --color-accent: #d4b54a;
   --color-accent-light: #e0c76a;
   --color-accent-dark: #c9a227;
+  --color-on-accent: #1a1815;
 
   --color-text: #e5e5e5;
   --color-text-light: #b0b0b0;
@@ -130,6 +132,7 @@ html {
     --color-accent: #d4b54a;
     --color-accent-light: #e0c76a;
     --color-accent-dark: #c9a227;
+    --color-on-accent: #1a1815;
 
     --color-text: #e5e5e5;
     --color-text-light: #b0b0b0;

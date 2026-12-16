@@ -73,7 +73,7 @@ p {
 /* Selection styling */
 ::selection {
     background-color: var(--color-accent, #c9a227);
-    color: white;
+    color: var(--color-on-accent, #1a1815);
 }
 
 /* Focus styles for accessibility */
@@ -291,7 +291,7 @@ footer p {
     top: -40px;
     left: 0;
     background: var(--color-accent, #c9a227);
-    color: white;
+    color: var(--color-on-accent, #1a1815);
     padding: 8px 16px;
     z-index: 1000;
     transition: top 0.2s ease;
@@ -299,6 +299,11 @@ footer p {
 
 .skip-link:focus {
     top: 0;
+}
+
+/* Beats the site-wide a:hover, which would turn the label gold. */
+.skip-link:hover {
+    color: var(--color-on-accent, #1a1815);
 }
 
 /* Breadcrumbs */

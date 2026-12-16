@@ -102,7 +102,7 @@
 /* Baseline keyline echoes the badge's category colour (mirrors .badge-* below,
    so the plate and its badge read as the same category). */
 .ph-key--live { fill: #22c55e; }
-.ph-key--research { fill: #3b82f6; }
+.ph-key--research { fill: #2563eb; }
 .ph-key--soon { fill: #f59e0b; }
 .ph-key--tool { fill: #7c3aed; }
 .ph-key--wip { fill: #64748b; }
@@ -119,19 +119,22 @@
   letter-spacing: 0.5px;
 }
 
+/* All badges need 4.5:1 (see .badge-tool). Green and amber keep their fill with a
+   dark label (white would need a much darker fill); blue moves one step darker
+   (#3b82f6 -> #2563eb) and keeps white. Keep .ph-key--* above in step. */
 .badge-live {
   background-color: #22c55e;
-  color: white;
+  color: #1a1815;
 }
 
 .badge-research {
-  background-color: #3b82f6;
+  background-color: #2563eb;
   color: white;
 }
 
 .badge-soon {
   background-color: #f59e0b;
-  color: white;
+  color: #1a1815;
 }
 
 /* Badge text renders at 12px/600, below WCAG's large-text threshold, so these
@@ -196,7 +199,7 @@
   gap: 6px;
   padding: 8px 14px;
   background-color: var(--color-accent, #c9a227);
-  color: var(--color-bg, white);
+  color: var(--color-on-accent, #1a1815);
   text-decoration: none;
   border-radius: 6px;
   font-size: 0.9em;
@@ -208,7 +211,7 @@
   background-color: var(--color-accent-dark, #a8861f);
   transform: translateY(-1px);
   text-decoration: none;
-  color: var(--color-bg, white);
+  color: var(--color-on-accent, #1a1815);
 }
 
 .project-link svg {

@@ -314,7 +314,7 @@
   gap: 10px;
   padding: 12px 24px;
   background-color: var(--color-accent, #c9a227);
-  color: white;
+  color: var(--color-on-accent, #1a1815);
   text-decoration: none;
   border-radius: 8px;
   font-weight: 600;
@@ -326,7 +326,7 @@
   background-color: var(--color-accent-dark, #a8861f);
   transform: translateY(-2px);
   text-decoration: none;
-  color: white;
+  color: var(--color-on-accent, #1a1815);
 }
 
 .resume-btn svg {

@@ -75,7 +75,7 @@
   border: none;
   cursor: pointer;
   padding: 4px;
-  color: #666;
+  color: var(--color-text-light, #666);
   transition: transform 0.2s ease;
 }
 

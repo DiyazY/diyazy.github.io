@@ -1,0 +1,82 @@
+/* 404 page. Colours come from the theme tokens in variables.css, so the page reads
+   in light and dark mode (toggle and system preference). The page sits on a
+   .panel-container > div panel (--color-panel-bg); its contrast is checked by
+   .github/scripts/contrast-test/404.test.mjs. */
+.error-page {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+/* Decorative: muted, but no opacity, so it keeps >= 3:1 in both themes. */
+.error-page h1 {
+  font-size: 6em;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.error-page h2 {
+  font-size: 1.8em;
+  margin: 0 0 20px 0;
+  color: var(--color-primary);
+}
+
+.error-page p {
+  color: var(--color-text-light);
+  margin-bottom: 30px;
+}
+
+.error-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Like .page-btn.active / .tag-btn.active: --color-primary flips to near-white in
+   dark mode, so the label takes the page background, which always flips the other way. */
+.error-actions .btn {
+  display: inline-block;
+  padding: 10px 22px;
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+  border: 2px solid var(--color-primary);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+/* Hover swaps fill and outline, which shows in both themes. */
+.error-actions .btn:hover {
+  background-color: transparent;
+  color: var(--color-primary);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.error-actions .btn-secondary {
+  background-color: transparent;
+  color: var(--color-primary);
+}
+
+.error-actions .btn-secondary:hover {
+  background-color: var(--color-primary);
+  color: var(--color-bg);
+}
+
+/* The site-wide accent outline is too faint on white; use the text colour. */
+.error-actions .btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-actions .btn {
+    transition: none;
+  }
+
+  .error-actions .btn:hover {
+    transform: none;
+  }
+}

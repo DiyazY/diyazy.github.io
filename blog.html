@@ -119,7 +119,16 @@ import { hasTag, pageCount, clampPage, readListState, listUrl } from '{{ site.ba
     // display only; the URL and history are left as they are.
     function showFromUrl() {
         const { tag, page } = readListState(window.location.search);
+        const focusedPost = document.activeElement?.closest('.post-item');
         showList(tag, page);
+        // Back or Forward can hide the post that has focus: move focus to the
+        // first post shown, or to the chosen tag when there are no posts.
+        if (focusedPost?.style.display === 'none') {
+            const first = filteredPosts[(currentPage - 1) * POSTS_PER_PAGE];
+            const target = first?.querySelector('.post-title-link')
+                ?? document.querySelector('.tag-btn[aria-pressed="true"]');
+            target?.focus({ preventScroll: true });
+        }
     }
 
     // Render posts for current page

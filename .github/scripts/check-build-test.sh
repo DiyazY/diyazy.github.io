@@ -209,6 +209,32 @@ expect_search_fail "not JSON" '[{"title": "A",}]' "not JSON"
 expect_search_fail "entity left in content" '[{"title":"A","url":"/a.html","content":"Tom &amp; Jerry"}]' "entry 0 holds HTML entity &amp;"
 expect_search_fail "missing content" '[{"title":"A","url":"/a.html","content":""}]' "entry 0 missing content"
 
+# expect_icons_fail <name> <file in the site> <ruby snippet editing `s`> <message>
+# Breaks a page's icon links or the manifest in a copy of the site, then
+# expects "FAIL  icons invalid: ...<message>..." (problems are joined).
+expect_icons_fail() {
+  rm -rf "$work/site" && cp -R "$SITE" "$work/site"
+  ruby -e 'f = ARGV[0]; s = File.read(f, encoding: "UTF-8"); '"$3"' or abort; File.write(f, s)' "$work/site/$2" \
+    || { printf '  FAIL  %s: fixture edit matched nothing\n' "$1"; fails=$((fails + 1)); return; }
+  if env -u CHECK_ALLOW_FUTURE "$REPO/.github/scripts/check-build.sh" "$work/site" > "$work/out" 2>&1; then
+    printf '  FAIL  %s: check-build.sh passed\n' "$1"; fails=$((fails + 1))
+  elif grep -F 'FAIL  icons invalid:' "$work/out" | grep -qF -- "$4"; then
+    printf '  ok    %s\n' "$1"
+  else
+    printf '  FAIL  %s: expected "%s" in:\n' "$1" "$4"; grep 'FAIL' "$work/out" | sed 's/^/          /'
+    fails=$((fails + 1))
+  fi
+}
+
+echo
+echo "Testing check-build.sh against broken icons and manifest"
+# The first three are the paths and names the site shipped with before the fix.
+expect_icons_fail "apple-touch-icon at the root" index.html 's.sub!(%q(href="/assets/apple-touch-icon.png"), %q(href="/apple-touch-icon.png"))' "apple-touch-icon /apple-touch-icon.png missing"
+expect_icons_fail "manifest icon at the root" assets/site.webmanifest 's.sub!(%q("/assets/android-chrome-192x192.png"), %q("/android-chrome-192x192.png"))' "/assets/site.webmanifest icon /android-chrome-192x192.png missing"
+expect_icons_fail "manifest without a name" assets/site.webmanifest 's.sub!(%q("name":"diyaz"), %q("name":""))' "/assets/site.webmanifest has no name"
+expect_icons_fail "favicon missing" assets/favicon-32x32.png 's.replace("")' "icon /assets/favicon-32x32.png missing"
+expect_icons_fail "manifest not JSON" assets/site.webmanifest 's.sub!("{", "")' "/assets/site.webmanifest is not JSON"
+
 echo
 if [ "$fails" -gt 0 ]; then
   echo "$fails fixture(s) not caught"

@@ -701,6 +701,46 @@ else
   fail "home products invalid: $err"
 fi
 
+# --- favicons, home-screen icons and the web manifest ----------------------
+# A wrong icon path is a silent 404: the page still renders, but a saved
+# home-screen shortcut gets a blank tile. Every <link rel=icon|apple-touch-icon|
+# manifest> on a built page and every icon the manifest lists must exist in
+# the build, and the manifest needs a name or the shortcut has no label.
+if err=$(ruby -rjson -rset -e '
+  site = ARGV[0]
+  problems = Set.new
+  local = ->(href) { href.sub(%r{\Ahttps://diyaz\.dev}, "").sub(/[?#].*/, "") }
+  manifests = Set.new
+  Dir.glob(File.join(site, "**", "*.html")).each do |f|
+    File.read(f, encoding: "UTF-8").scan(/<link\b[^>]*>/).each do |tag|
+      rel = tag[/\brel="([^"]*)"/, 1].to_s
+      next unless rel =~ /\A(?:(?:shortcut )?icon|apple-touch-icon|manifest)\z/
+      href = local.(tag[/\bhref="([^"]*)"/, 1].to_s)
+      next if href.start_with?("http") # another host: not ours to check
+      manifests << href if rel == "manifest"
+      problems << "#{rel} #{href.empty? ? "(empty href)" : href} missing" unless href.start_with?("/") && File.size?(File.join(site, href))
+    end
+  end
+  problems << "no page links a manifest" if manifests.empty?
+  manifests.each do |m|
+    path = File.join(site, m)
+    next unless File.size?(path)
+    data = JSON.parse(File.read(path)) rescue (problems << "#{m} is not JSON"; next)
+    %w[name short_name].each { |k| problems << "#{m} has no #{k}" if data[k].to_s.strip.empty? }
+    icons = Array(data["icons"])
+    problems << "#{m} lists no icons" if icons.empty?
+    icons.each do |i|
+      src = local.(i["src"].to_s)
+      problems << "#{m} icon #{src} missing" unless src.start_with?("/") && File.size?(File.join(site, src))
+    end
+  end
+  abort problems.to_a.join("; ") unless problems.empty?
+' "$SITE" 2>&1); then
+  pass "icons and web manifest resolve"
+else
+  fail "icons invalid: $err"
+fi
+
 echo
 if [ "$fails" -gt 0 ]; then
   echo "$fails check(s) failed"

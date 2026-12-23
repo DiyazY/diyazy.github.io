@@ -2,19 +2,29 @@
 #
 # Consumed by:
 #   about.html  "Work with me" section (#programmes)
+#   index.html  homepage "Work with me" tile (name, short, format and url)
 #   llms.txt    "Programmes" bullets
 #
-# The homepage About tile and the subscribe form's "Programmes" checkbox link
-# to /about.html#programmes rather than repeating this list.
+# The main menu (_data/navigation.yml) and the subscribe form's "Programmes"
+# checkbox link to /about.html#programmes rather than repeating this list.
+# `short` is the one-line pitch on the homepage tile; keep it under ~60 chars.
 # Summaries follow each page's own meta description on toptop.dev; update both
 # together if a programme changes.
 
 - name: The Architect Track
   url: https://toptop.dev/architect-track
   format: 6 months · 1:1 mentoring
+  short: Senior engineer to software architect.
   summary: Takes senior engineers to software architect — system design, quality, delivery and people, on top of solid engineering.
 
 - name: Communication Coaching
   url: https://toptop.dev/communication-coaching
   format: 12 weeks · 1:1 coaching
+  short: Explain technical work so people can decide.
   summary: For engineers and tech leads who want to explain technical work so that the people who decide can act on it.
+
+- name: Ship It
+  url: https://toptop.dev/ship-it
+  format: App review · then 1:1 help or done for you
+  short: Built an app with AI? Get it live.
+  summary: For people who built an app with AI or vibe coding and can't get it live — a plain-language review of the app, then 1:1 help to ship it yourself, or I ship it for you.

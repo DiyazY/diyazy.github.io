@@ -2,7 +2,7 @@
 #
 # Consumed by:
 #   about.html  "Work with me" section (#programmes)
-#   index.html  homepage "Work with me" tile (name + short only)
+#   index.html  homepage "Work with me" tile (name, short, format and url)
 #   llms.txt    "Programmes" bullets
 #
 # The main menu (_data/navigation.yml) and the subscribe form's "Programmes"

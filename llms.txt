@@ -79,7 +79,7 @@ Technical deep-dives covering AI engineering and LLM tooling, developer producti
 
 ## Programmes
 
-1:1 mentoring and coaching for engineers, sold through TopTop:
+1:1 mentoring, coaching and launch help, sold through TopTop:
 {% for programme in site.data.programmes %}
 - {{ programme.name }} ({{ programme.format }}): {{ programme.url }} — {{ programme.summary }}
 {%- endfor %}

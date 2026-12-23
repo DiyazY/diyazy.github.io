@@ -90,9 +90,24 @@ description: "Diyaz Yakubov — engineer and founder of busypipe. Writing about 
   <div class="item-about mob-h-auto">
     <h2 class="section-title">About Me</h2>
     <p>Welcome to my corner of the internet. I'm Diyaz, and I share my adventures in tech, DIY projects, and experiments from my home lab.</p>
-    <p>I also <a href="/about.html#programmes">mentor and coach engineers</a> one-to-one.</p>
     <a href="/about.html" class="read-more">Learn more &rarr;</a>
     {% include particles.html %}
+  </div>
+
+  {%- comment -%} The programmes from _data/programmes.yml; each card opens its toptop.dev page. {%- endcomment %}
+  <div class="item-programmes mob-h-auto">
+    <h2 class="section-title">Work with me</h2>
+    <ul class="home-programme-list">
+      {%- for programme in site.data.programmes %}
+      <li>
+        <a class="home-programme" href="{{ programme.url }}" target="_blank" rel="noopener">
+          <span class="home-programme-name">{{ programme.name }} &rarr;</span>
+          <span class="home-programme-short">{{ programme.short }}</span>
+          <span class="home-programme-format">{{ programme.format }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
   </div>
 </div>
 

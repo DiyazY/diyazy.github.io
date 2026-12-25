@@ -51,6 +51,8 @@ exclude:
   # The subscribe Worker (TypeScript + node_modules); deployed with wrangler,
   # never part of the static site.
   - workers/
+  # The browser tests (Playwright + node_modules); never part of the static site.
+  - e2e/
 
 # Analytics (PostHog, EU cloud)
 # Privacy-first setup: the snippet in _includes/analytics.html runs PostHog in

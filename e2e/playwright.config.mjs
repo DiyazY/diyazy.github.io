@@ -5,7 +5,7 @@ import { defineConfig } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.E2E_PORT || 4173);
-const SITE = process.env.E2E_SITE || fileURLToPath(new URL('../../../_site', import.meta.url));
+const SITE = process.env.E2E_SITE || fileURLToPath(new URL('../_site', import.meta.url));
 
 export default defineConfig({
   testDir: './tests',

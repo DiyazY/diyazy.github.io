@@ -21,6 +21,9 @@
 # - Pillow PRs are fully tested by the image-optimizer job.
 # - Playwright PRs are fully tested by browser-test.yml on the PR. If one fails
 #   to install Chromium, check that workflow's runs-on: the two move together.
+#   The tests live in e2e/, not under .github/: from there GitHub refused
+#   Dependabot's PR ("invalid or unauthorized changes", 2026-12-25), most
+#   likely because of the path.
 # - Action PRs only exercise checkout, setup-ruby, setup-node and setup-python;
 #   the other actions in build.yml sit behind main-only `if:`s, so the main run after
 #   merging is their first test: check it's green and that "Upload Pages
@@ -58,7 +61,7 @@ updates:
     labels: []
 
   - package-ecosystem: npm
-    directory: /.github/scripts/browser-test
+    directory: /e2e
     schedule:
       interval: weekly
       day: monday

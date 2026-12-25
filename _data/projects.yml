@@ -136,6 +136,24 @@
           url: https://eurojackpotstats.eu
           icon: globe
 
+    - name: mdfi
+      slug: mdfi
+      badge:
+        text: Live
+        style: live
+      description: >
+        Turns PDFs, Office files, and scans into page-by-page markdown for coding agents
+        such as Claude Code and Cursor. Every page gets a quality score from 0 to 100,
+        only the weak pages are read again, and tables export to CSV.
+      summary: >-
+        Turns PDFs, Office files, and scans into page-by-page markdown for coding agents,
+        with a quality score on every page
+      tech: [Python, MCP, Document AI]
+      links:
+        - label: Website
+          url: https://mdfi.ai
+          icon: globe
+
 - section: Tools & Systems
   llms_section: Projects
   items:
@@ -342,10 +360,4 @@
       description: scandicity.com
       badge:
         text: In Development
-        style: soon
-
-    - name: mdfi
-      description: mdfi.ai
-      badge:
-        text: In Progress
         style: soon

@@ -16,7 +16,7 @@ Most advice about trending hashtags is written from the outside: find one early,
 
 We happened to be doing exactly that. Between 28 May and 23 August 2026 we took 26 readings of #spidermanbrandnewday, the tag attached to the year's Spider-Man release. It went from 291,231 posts to 1,997,278 - just under seven times bigger - and the shape of that climb turns out to be more useful than the&nbsp;size.
 
-![](/assets/images/posts/2026-08-24-We-watched-a-TikTok-hashtag-fill-up-busypipe/img-01.jpg)
+![Two line charts for #spidermanbrandnewday, 28 May to 23 August 2026: total posts climb from 291,231 to 1,997,278, mostly in late July and early August, while views per post fall 47%, from 24,008 to 12,713](/assets/images/posts/2026-08-24-We-watched-a-TikTok-hashtag-fill-up-busypipe/img-01.jpg)
 
 ## The surge ran hot for a week, elevated for&nbsp;two
 

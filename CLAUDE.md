@@ -41,6 +41,15 @@ Subscribe Worker (Node 24), from `workers/subscribe/`:
 npm ci && npm run typecheck && npm test && npm run build:check
 ```
 
+Browser end-to-end tests (Playwright, Chromium, 390 px and 1280 px) run
+against the built `_site` from a local static server, with every outside host
+blocked; CI: `.github/workflows/browser-test.yml`. From
+`.github/scripts/browser-test/`, after the production build:
+
+```bash
+npm ci && npx playwright install chromium && npx playwright test
+```
+
 Image checks: `python3 .github/scripts/optimize-images.py check`. Its tests
 run in CI as their own job and need Pillow:
 

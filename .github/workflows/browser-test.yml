@@ -1,0 +1,58 @@
+name: Browser tests
+
+# Playwright end-to-end tests (.github/scripts/browser-test/) against a
+# production build of the site, at 390 px and 1280 px. A separate workflow
+# with a read-only token and no secrets: it builds its own _site and uploads
+# nothing the deploy job could pick up, so it cannot change what is published.
+# The browser reaches only the local server; every outside host is blocked.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .github/scripts/browser-test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Build site
+        working-directory: .
+        run: bundle exec jekyll build --trace --strict_front_matter
+        env:
+          JEKYLL_ENV: production
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: .github/scripts/browser-test/package-lock.json
+
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: npx playwright test
+        env:
+          CI: '1'

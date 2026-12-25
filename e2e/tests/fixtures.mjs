@@ -5,7 +5,7 @@ import { test as base, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const SITE = process.env.E2E_SITE || fileURLToPath(new URL('../../../../_site', import.meta.url));
+export const SITE = process.env.E2E_SITE || fileURLToPath(new URL('../../_site', import.meta.url));
 
 export const test = base.extend({
   context: async ({ context, baseURL }, use) => {

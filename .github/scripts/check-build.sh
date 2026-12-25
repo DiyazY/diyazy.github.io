@@ -33,6 +33,17 @@ for f in llms.txt projects.html books.html about.html index.html feed.xml search
   fi
 done
 
+# --- repo-only folders stay out ------------------------------------------
+# Jekyll copies any top-level folder _config.yml doesn't exclude. e2e/ would
+# ship its tests, and node_modules when installed; workers/ its source.
+for d in e2e workers docs; do
+  if [ -e "$SITE/$d" ]; then
+    fail "$d/ was published (exclude it in _config.yml)"
+  else
+    pass "$d/ is not in the site"
+  fi
+done
+
 # --- share images --------------------------------------------------------
 # The layout's og:image chain is page.image -> page.background -> og-default.
 # A missing default 404s the social preview of every page that has neither,

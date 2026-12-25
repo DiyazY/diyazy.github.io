@@ -1,6 +1,6 @@
 name: Browser tests
 
-# Playwright end-to-end tests (.github/scripts/browser-test/) against a
+# Playwright end-to-end tests (e2e/) against a
 # production build of the site, at 390 px and 1280 px. A separate workflow
 # with a read-only token and no secrets: it builds its own _site and uploads
 # nothing the deploy job could pick up, so it cannot change what is published.
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: .github/scripts/browser-test
+        working-directory: e2e
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -49,7 +49,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: .github/scripts/browser-test/package-lock.json
+          cache-dependency-path: e2e/package-lock.json
 
       - run: npm ci
       - name: Install Chromium

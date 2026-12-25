@@ -236,6 +236,18 @@ expect_icons_fail "favicon missing" assets/favicon-32x32.png 's.replace("")' "ic
 expect_icons_fail "manifest not JSON" assets/site.webmanifest 's.sub!("{", "")' "/assets/site.webmanifest is not JSON"
 
 echo
+echo "Testing check-build.sh against a published repo-only folder"
+rm -rf "$work/site" && cp -R "$SITE" "$work/site" && mkdir "$work/site/e2e"
+if env -u CHECK_ALLOW_FUTURE "$REPO/.github/scripts/check-build.sh" "$work/site" > "$work/out" 2>&1; then
+  printf '  FAIL  published e2e/: check-build.sh passed\n'; fails=$((fails + 1))
+elif grep -qF 'FAIL  e2e/ was published' "$work/out"; then
+  printf '  ok    published e2e/\n'
+else
+  printf '  FAIL  published e2e/: not reported in:\n'; grep 'FAIL' "$work/out" | sed 's/^/          /'
+  fails=$((fails + 1))
+fi
+
+echo
 if [ "$fails" -gt 0 ]; then
   echo "$fails fixture(s) not caught"
   exit 1

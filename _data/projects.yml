@@ -148,7 +148,7 @@
       summary: >-
         Turns PDFs, Office files, and scans into page-by-page markdown for coding agents,
         with a quality score on every page
-      tech: [Python, MCP, Document AI]
+      tech: [Python, MCP, OCR]
       links:
         - label: Website
           url: https://mdfi.ai

@@ -15,7 +15,7 @@ share technical blog posts, DIY projects, and personal interests.
     - [Syncing from Medium](#syncing-from-medium)
 - [Deployment](#deployment)
 - [Customization](#customization)
-- [TODO](#todo)
+- [Publishing a post](#publishing-a-post)
 - [License](#license)
 
 ## Technologies
@@ -259,12 +259,14 @@ To create a filtered view of posts (like `diy.html`), use Liquid filters:
 {% endfor %}
 ```
 
-## TODO
+## Publishing a post
 
-1. Get tags from Medium automatically
-2. Display background image in the post
-3. Show original Medium post link
-4. Manage to get the content of the posts behind the paywall
+1. Copy the front matter from [`docs/post-template.md`](docs/post-template.md) into
+   `_posts/YYYY-MM-DD-slug.md`, fill it in, and put images in `assets/images/posts/<post>/`.
+2. Open a PR. CI builds the site and runs the checks.
+3. Merging to `main` publishes the post. A post dated in the future goes live
+   on the first build after its date (a weekly cron rebuilds on Wednesdays).
+   New posts may also be emailed to subscribers; see [`CLAUDE.md`](CLAUDE.md).
 
 ## License
 

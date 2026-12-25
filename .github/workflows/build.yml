@@ -113,6 +113,19 @@ jobs:
       - name: Test share buttons
         run: node --test '.github/scripts/share-test/*.test.mjs'
 
+      # Image optimizer (.github/scripts/optimize-images.py): scales big
+      # JPEGs down, strips GPS data. Needs Pillow, so it gets its own Python:
+      # the runner's system Python refuses pip installs.
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Test image optimizer
+        run: |
+          python -m pip install --disable-pip-version-check 'pillow==13.0.0'
+          python -m unittest discover -s .github/scripts/optimize-images-test
+
       # Proves the posts.json checks above still fail on bad input.
       - name: Test the build checks
         run: ./.github/scripts/check-build-test.sh _site

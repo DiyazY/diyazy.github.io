@@ -401,6 +401,10 @@ To enable comments, you need to:
   Communication Coaching on toptop.dev, from `_data/programmes.yml`: "Work with
   me" on About (`#programmes`), homepage About tile, subscribe-form checkbox,
   `llms.txt`, and the closing CTA of "The Things Around the Code"
+- [x] **Programmes in the menu and on the homepage** (2026-12-23) — Ship It
+  added to `_data/programmes.yml`; a "programmes" menu item to
+  `/about.html#programmes`; a full-width "Work with me" homepage tile (one card
+  per programme) in place of the link in the homepage About tile
 
 ### Content Ideas
 

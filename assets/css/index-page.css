@@ -317,7 +317,8 @@
   color: var(--color-accent-light, #d4b54a);
 }
 
-/* "Work with me" tile: one card per programme, side by side. */
+/* "Work with me" tile: one card per programme. Cards sit side by side and
+   wrap once each would be narrower than 220px. */
 .home-programme-list {
   list-style: none;
   margin: 0;

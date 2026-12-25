@@ -7,7 +7,7 @@ import type { RenderedEmail } from './layout.ts';
 export function renderConfirmationEmail(confirmUrl: string, programmes: boolean): RenderedEmail {
   const ignore = "If you didn't ask for this, ignore this email: you won't be added.";
   const what = programmes
-    ? 'new posts from diyaz.dev by email, plus occasional news about my coaching programmes'
+    ? 'new posts from diyaz.dev by email, plus occasional news about my programmes (mentoring, coaching and launch help)'
     : 'new posts from diyaz.dev by email';
   const { html, text } = renderEmail({
     bodyHtml:

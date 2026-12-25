@@ -8,7 +8,8 @@
   url: /about.html
 
 # An anchor on About, not a page of its own: the "Work with me" section there
-# is the only place with each programme's full summary (_data/programmes.yml).
+# is the one human-facing page with each programme's full summary
+# (_data/programmes.yml; llms.txt lists them too, for machines).
 - title: programmes
   url: /about.html#programmes
 

@@ -256,10 +256,10 @@ describe('POST /subscribe: order, CORS and diagnostics', () => {
   it('mentions the Programmes opt-in in the confirmation email only when ticked', async () => {
     const ticked = services();
     await route(subscribeRequest(VALID), makeEnv(), makeDeps(ticked.fetch));
-    expect(sentEmail(ticked.calls).text).toContain('coaching programmes');
+    expect(sentEmail(ticked.calls).text).toContain('my programmes (mentoring, coaching and launch help)');
     const unticked = services();
     await route(subscribeRequest({ ...VALID, programmes: '' }), makeEnv(), makeDeps(unticked.fetch));
-    expect(sentEmail(unticked.calls).text).not.toContain('coaching programmes');
+    expect(sentEmail(unticked.calls).text).not.toContain('programmes');
   });
 });
 

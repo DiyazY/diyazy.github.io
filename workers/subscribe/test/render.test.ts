@@ -31,9 +31,9 @@ describe('renderConfirmationEmail', () => {
   });
 
   it('restates the Programmes opt-in only when it was ticked', () => {
-    expect(renderConfirmationEmail(URL_, true).text).toContain('occasional news about my coaching programmes');
-    expect(renderConfirmationEmail(URL_, true).html).toContain('occasional news about my coaching programmes');
-    expect(renderConfirmationEmail(URL_, false).text).not.toContain('coaching programmes');
+    expect(renderConfirmationEmail(URL_, true).text).toContain('occasional news about my programmes (mentoring, coaching and launch help)');
+    expect(renderConfirmationEmail(URL_, true).html).toContain('occasional news about my programmes (mentoring, coaching and launch help)');
+    expect(renderConfirmationEmail(URL_, false).text).not.toContain('programmes');
   });
 
   it('has no unsubscribe placeholder (it is transactional, not a broadcast)', () => {

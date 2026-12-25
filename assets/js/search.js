@@ -6,7 +6,9 @@ import { prepareIndex, search, excerpt, highlight, escapeHtml } from './search-c
   'use strict';
 
   let searchIndex = [];
+  let indexState = 'idle'; // 'loading', 'ready' or 'failed'
   let indexLoad = null;
+  let loadError = null; // the "couldn't load" box while it is shown
   let searchInput, searchResults, searchWrapper;
 
   // Initialize search
@@ -33,8 +35,9 @@ import { prepareIndex, search, excerpt, highlight, escapeHtml } from './search-c
         e.preventDefault();
         searchInput.focus();
       }
-      // Escape to clear and blur
-      if (e.key === 'Escape' && document.activeElement === searchInput) {
+      // Escape to clear and blur, also from a result or the Try again button
+      if (e.key === 'Escape' && (document.activeElement === searchInput ||
+          searchResults.contains(document.activeElement))) {
         searchInput.value = '';
         searchResults.innerHTML = '';
         searchResults.classList.remove('visible');
@@ -50,22 +53,65 @@ import { prepareIndex, search, excerpt, highlight, escapeHtml } from './search-c
     });
   }
 
-  // Fetch search.json once. A failed fetch may be retried on the next use.
+  function hasQuery() {
+    return searchInput.value.trim().length >= 2;
+  }
+
+  // Fetch search.json once. A failed fetch (offline, an HTTP error, bad JSON)
+  // is retried on the next use of the box or by the Try again button; only
+  // this function fetches, so performSearch() cannot start a refetch loop.
   function loadIndex() {
-    if (!indexLoad) {
-      indexLoad = fetch('/search.json')
-        .then(response => response.json())
-        .then(data => {
-          searchIndex = prepareIndex(data);
-          // A query typed while the index was on its way gets its results now.
-          if (searchInput.value.trim().length >= 2) performSearch();
-        })
-        .catch(err => {
-          indexLoad = null;
-          console.error('Error loading search index:', err);
-        });
-    }
+    if (indexState === 'ready' || indexState === 'loading') return indexLoad;
+    indexState = 'loading';
+    indexLoad = fetch('/search.json')
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(data => { searchIndex = prepareIndex(data); })
+      .then(() => {
+        indexState = 'ready';
+        // A query typed while the index was on its way gets its results now.
+        if (hasQuery()) performSearch();
+      }, err => {
+        indexState = 'failed';
+        console.error('Error loading search index:', err);
+        // Not over a box the reader has emptied in the meantime.
+        if (hasQuery()) showLoadError();
+      });
     return indexLoad;
+  }
+
+  // Built from nodes, not HTML. Shown once: a repeat failure keeps the same
+  // box (no flash, no second announcement) and only resets the button.
+  function showLoadError() {
+    if (loadError && searchResults.contains(loadError)) {
+      loadError.querySelector('button').textContent = 'Try again';
+    } else {
+      loadError = document.createElement('div');
+      loadError.className = 'search-no-results search-load-error';
+      loadError.setAttribute('role', 'alert');
+      const text = document.createElement('p');
+      text.textContent = "Search couldn't load. Check your connection and try again.";
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'search-retry';
+      retry.textContent = 'Try again';
+      retry.addEventListener('click', () => {
+        // Text only: replacing the button now would detach the click target,
+        // and the click-outside handler below would then close the box.
+        retry.textContent = 'Trying again…';
+        const hadFocus = document.activeElement === retry;
+        loadIndex().then(() => {
+          // The results replaced the focused button: give focus back to the box.
+          const lost = !document.activeElement || document.activeElement === document.body;
+          if (indexState === 'ready' && hadFocus && lost) searchInput.focus();
+        });
+      });
+      loadError.append(text, retry);
+      searchResults.replaceChildren(loadError);
+    }
+    searchResults.classList.add('visible');
   }
 
   // Perform search
@@ -80,8 +126,14 @@ import { prepareIndex, search, excerpt, highlight, escapeHtml } from './search-c
       return;
     }
 
-    // Until the index arrives, loadIndex() re-runs this search.
-    if (!searchIndex.length) return;
+    // A search that could not run sends no analytics event.
+    if (indexState === 'failed') {
+      showLoadError();
+      return;
+    }
+    // Until the index arrives, loadIndex() re-runs this search (nothing is
+    // shown meanwhile, so no false "No results").
+    if (indexState !== 'ready') return;
 
     const matches = search(searchIndex, query); // title matches first
 

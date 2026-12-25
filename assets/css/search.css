@@ -117,6 +117,29 @@
   font-size: 0.9em;
 }
 
+/* search.json could not load (assets/js/search.js) */
+.search-load-error p {
+  margin: 0 0 10px;
+}
+
+.search-retry {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-strong, rgba(42, 37, 33, 0.15));
+  border-radius: 6px;
+  background-color: var(--color-bg-secondary, #f5f5f5);
+  color: var(--color-text, #333);
+  font-size: 1em;
+}
+
+.search-retry:hover {
+  border-color: var(--color-accent, #c9a227);
+}
+
+.search-retry:focus-visible {
+  outline: 2px solid var(--color-accent, #c9a227);
+  outline-offset: 2px;
+}
+
 /* Highlight matches */
 .search-result-item mark {
   background-color: rgba(201, 162, 39, 0.3);
@@ -141,10 +164,8 @@ header .search-wrapper {
     display: none;
   }
 
-  .search-results {
-    position: fixed;
-    left: 10px;
-    right: 10px;
-    width: auto;
+  .search-retry {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

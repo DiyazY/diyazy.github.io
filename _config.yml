@@ -43,6 +43,8 @@ kramdown:
 # markdown. Merged with Jekyll's default excludes, not replacing them.
 exclude:
   - ROADMAP.md
+  # Notes for coding agents; without this it would ship as /CLAUDE.md.
+  - CLAUDE.md
   # Internal planning/design docs (series specs, etc.). Kept in the repo for
   # continuity but never published, same rationale as ROADMAP.md above.
   - docs/

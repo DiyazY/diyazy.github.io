@@ -420,7 +420,7 @@ To enable comments, you need to:
 
 ### Code Quality
 
-- [ ] **Consolidate layouts**
+- [x] **Consolidate layouts**
     - `post.html` duplicates HTML structure from `default.html`
     - Refactor to extend default layout
 
@@ -440,8 +440,8 @@ To enable comments, you need to:
     - Configure plugins
     - Set up collections if needed
 
-- [ ] **Standardize frontmatter**
-    - Create template for new posts
+- [x] **Standardize frontmatter**
+    - Create template for new posts (`docs/post-template.md`)
     - Document required fields
 
 ---

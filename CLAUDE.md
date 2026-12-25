@@ -13,7 +13,9 @@ can also email subscribers (see "Newsletter" below).
 
 ## Build and test
 
-What CI runs, in order. Run them from the repo root:
+What CI runs, in order. Run them from the repo root in a UTF-8 shell
+(`export LANG=en_US.UTF-8`), otherwise Ruby reports false failures. If this
+list and `build.yml` disagree, `build.yml` is right.
 
 ```bash
 bundle install
@@ -39,8 +41,13 @@ Subscribe Worker (Node 24), from `workers/subscribe/`:
 npm ci && npm run typecheck && npm test && npm run build:check
 ```
 
-Image checks: `python3 .github/scripts/optimize-images.py check`,
-tests: `python3 -m unittest discover -s .github/scripts/optimize-images-test`.
+Image checks: `python3 .github/scripts/optimize-images.py check`. Its tests
+run in CI as their own job and need Pillow:
+
+```bash
+python3 -m pip install -r .github/scripts/optimize-images-test/requirements.txt
+python3 -m unittest discover -s .github/scripts/optimize-images-test
+```
 
 Local preview: `bundle exec jekyll serve`. Analytics load only when
 `JEKYLL_ENV=production`. Never commit `_site/` or `_site_future/`.
@@ -69,8 +76,8 @@ from that same build (the 10 newest published posts). Code:
 1. It skips a post dated before `ANNOUNCE_SINCE` (the job fails if that
    variable is missing or not a date), dated in the future, or already
    having a Resend broadcast. The broadcast name is a hash of the post's
-   URL path. So a new title is not sent again, but a new date or filename
-   (a new URL) counts as a new post.
+   URL path. So a new title is not sent again, but a new front-matter `date`
+   (day) or filename slug makes a new URL and counts as a new post.
 2. If more than 3 posts qualify, it sends nothing and fails.
 3. It waits until each post URL returns 200 (10 tries, 30 s apart).
 4. For each post it creates a Resend broadcast to the subscriber segment
@@ -78,7 +85,8 @@ from that same build (the 10 newest published posts). Code:
    later. The email has the post title, `description` (falls back to the
    excerpt) and link. It also emails a heads-up to `NOTIFY_REPLY_TO`. To
    stop a send, cancel the broadcast in Resend within those 2 hours.
-5. A manual run with `dry_run` only lists what it would announce.
+5. A manual run with `dry_run` only lists what it would announce. On `main` it
+   still deploys the site.
 
 Sign-up (double opt-in, Turnstile) is the same Worker, deployed by hand
 with wrangler. See `docs/superpowers/specs/2026-09-24-subscribe-form-design.md`.

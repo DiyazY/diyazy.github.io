@@ -1,6 +1,8 @@
 ---
 # Post front-matter template. Copy this block to _posts/YYYY-MM-DD-slug.md.
-# The filename date and slug make the URL: /YYYY/MM/DD/slug.html.
+# URL: /YYYY/MM/DD/slug.html. The date comes from `date` below (it overrides the
+# filename's date, so keep them the same), the slug from the filename. Changing
+# either after publishing makes a new URL, and the newsletter counts it as a new post.
 # This file sits in docs/, which _config.yml excludes, so it is never built.
 
 layout: post                       # optional: _config.yml defaults posts to "post"

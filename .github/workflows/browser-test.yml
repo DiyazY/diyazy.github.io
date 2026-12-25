@@ -20,7 +20,8 @@ concurrency:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest (26.04): Playwright 1.58 has no Chromium for it. Move both together.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: .github/scripts/browser-test

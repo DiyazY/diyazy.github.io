@@ -62,6 +62,21 @@ test('subscribe: an unreachable Worker is reported as a connection problem', asy
   await expect(form.locator('.subscribe-status')).toHaveText(/Couldn't reach the server/);
 });
 
+test('subscribe: a blocked bot check offers the RSS feed and sends nothing', async ({ page }) => {
+  // No Turnstile stand-in: the shared setup blocks its host, like an ad blocker.
+  const requests = [];
+  page.on('request', (req) => { if (req.method() === 'POST') requests.push(req.url()); });
+  await page.goto('/subscribe/');
+  const form = page.locator('form[data-subscribe-form]').first();
+  await form.locator('input[name="email"]').fill('reader@example.com');
+  await form.getByRole('button', { name: 'Subscribe' }).click();
+  const status = form.locator('.subscribe-status');
+  await expect(status).toHaveText(/bot check didn't load/);
+  await expect(status.getByRole('link', { name: 'RSS feed' })).toHaveAttribute('href', '/feed.xml');
+  await expect(form.getByRole('button', { name: 'Subscribe' })).toBeEnabled();
+  expect(requests).toEqual([]);
+});
+
 test('subscribe: a bad address is refused before anything is sent', async ({ page }) => {
   const { form, requests } = await setUp(page, (route) => route.fulfill({ status: 200, body: '{"ok":true}' }));
   await form.locator('input[name="email"]').fill('not-an-email');

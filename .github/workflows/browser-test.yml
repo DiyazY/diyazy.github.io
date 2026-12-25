@@ -16,12 +16,13 @@ permissions:
 
 concurrency:
   group: browser-test-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   e2e:
     # Not ubuntu-latest (26.04): Playwright 1.58 has no Chromium for it. Move both together.
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: .github/scripts/browser-test

@@ -1,5 +1,6 @@
 // Tiny static server for the built site, shaped like GitHub Pages:
-// /dir/ -> /dir/index.html, /page -> /page.html, unknown -> 404.html (404).
+// /dir/ -> /dir/index.html, /dir -> 301 to /dir/, /page -> /page.html,
+// unknown -> 404.html (404).
 // Listens on 127.0.0.1 only. Usage: node server.mjs <site dir> <port>
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -32,8 +33,13 @@ async function find(urlPath) {
 
 createServer(async (req, res) => {
   try {
-    const { pathname } = new URL(req.url, 'http://localhost');
+    const { pathname, search } = new URL(req.url, 'http://localhost');
     let file = await find(pathname);
+    if (file && !pathname.endsWith('/') && file.endsWith(sep + 'index.html') && !pathname.endsWith('/index.html')) {
+      res.writeHead(301, { location: `${pathname}/${search}` });
+      res.end();
+      return;
+    }
     let status = 200;
     if (!file) { file = join(root, '404.html'); status = 404; }
     const body = await readFile(file);

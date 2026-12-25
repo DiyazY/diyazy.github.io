@@ -19,7 +19,8 @@
 #   goes live with a manual `npx wrangler deploy`; gems take effect on the
 #   next main build.
 # - Pillow PRs are fully tested by the image-optimizer job.
-# - Playwright PRs are fully tested by browser-test.yml on the PR.
+# - Playwright PRs are fully tested by browser-test.yml on the PR. If one fails
+#   to install Chromium, check that workflow's runs-on: the two move together.
 # - Action PRs only exercise checkout, setup-ruby, setup-node and setup-python;
 #   the other actions in build.yml sit behind main-only `if:`s, so the main run after
 #   merging is their first test: check it's green and that "Upload Pages

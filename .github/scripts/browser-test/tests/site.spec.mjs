@@ -2,14 +2,16 @@ import { test, expect, expectNoSidewaysScroll, readJson, newestPost } from './fi
 
 // The most used tag that is not on every post, from the built search.json.
 function narrowingTag() {
-  const posts = readJson('search.json').filter((p) => /^\/\d{4}\//.test(p.url));
+  const posts = readJson('search.json'); // the same site.posts that blog.html lists
   const counts = new Map();
   for (const p of posts) {
     for (const tag of String(p.tags || '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)) {
       counts.set(tag, (counts.get(tag) || 0) + 1);
     }
   }
-  const [tag, count] = [...counts].filter(([, n]) => n < posts.length).sort((a, b) => b[1] - a[1])[0];
+  const found = [...counts].filter(([, n]) => n < posts.length).sort((a, b) => b[1] - a[1])[0];
+  if (!found) throw new Error('search.json has no tag that is on some posts but not all');
+  const [tag, count] = found;
   return { tag, count, total: posts.length };
 }
 
@@ -88,7 +90,7 @@ test('search says when search.json fails, and Try again works', async ({ page })
   await alert.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('#search-results a.search-result-item', { hasText: post.title }).first()).toBeVisible();
   await expect(alert).toHaveCount(0);
-  expect(fetches).toBe(2);
+  expect(fetches).toBe(2); // exact on purpose: a refetch loop would show here
 });
 
 test('the theme toggle changes the theme and it survives a reload', async ({ page }) => {
@@ -113,6 +115,12 @@ test('an unknown address gets the 404 page', async ({ page }) => {
   await expect(page).toHaveTitle(/Page Not Found/);
   await expect(page.locator('h1')).toHaveText('404');
   await expectNoSidewaysScroll(page);
+});
+
+test('a folder address without its slash is redirected, like on GitHub Pages', async ({ request }) => {
+  const res = await request.get('/subscribe?from=x', { maxRedirects: 0 });
+  expect(res.status()).toBe(301);
+  expect(res.headers().location).toBe('/subscribe/?from=x');
 });
 
 test('outside hosts are blocked in the browser', async ({ page }) => {

@@ -113,19 +113,6 @@ jobs:
       - name: Test share buttons
         run: node --test '.github/scripts/share-test/*.test.mjs'
 
-      # Image optimizer (.github/scripts/optimize-images.py): scales big
-      # JPEGs down, strips GPS data. Needs Pillow, so it gets its own Python:
-      # the runner's system Python refuses pip installs.
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-
-      - name: Test image optimizer
-        run: |
-          python -m pip install --disable-pip-version-check 'pillow==13.0.0'
-          python -m unittest discover -s .github/scripts/optimize-images-test
-
       # Proves the posts.json checks above still fail on bad input.
       - name: Test the build checks
         run: ./.github/scripts/check-build-test.sh _site
@@ -185,6 +172,28 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Image optimizer (.github/scripts/optimize-images.py): scales big JPEGs
+  # down, strips GPS data. Needs Pillow, so it gets its own Python: the
+  # runner's system Python refuses pip installs. A separate job that deploy
+  # does not wait for: a PyPI outage must not hold back the Wednesday post.
+  image-optimizer:
+    runs-on: ubuntu-latest
+    env:
+      REQUIREMENTS: .github/scripts/optimize-images-test/requirements.txt
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Test image optimizer
+        run: |
+          python -m pip install --disable-pip-version-check -r "$REQUIREMENTS"
+          python -m unittest discover -s .github/scripts/optimize-images-test
 
   # Subscribe Worker + announcer (workers/subscribe/): types, tests (including
   # the site's form script in a DOM), and a dry-run bundle, so a Worker-only

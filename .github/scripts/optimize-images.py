@@ -6,7 +6,8 @@ unchanged. Phone photos arrive at 4032x3024 with GPS coordinates in their EXIF,
 and AI illustrations arrive as 1-2 MB PNGs, while posts show them at most
 800 px wide (assets/css/post.css).
 
-Commands (run from anywhere; needs Pillow: `pip install Pillow`):
+Commands (run from anywhere; needs Pillow:
+`pip install -r .github/scripts/optimize-images-test/requirements.txt`):
 
   optimize-images.py check
       Exit 1 if any JPEG in assets/images/ is wider than MAX_WIDTH px,

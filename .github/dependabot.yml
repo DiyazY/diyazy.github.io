@@ -1,7 +1,7 @@
-# Keeps three things current, so security fixes and runtime deprecations (like
+# Keeps four things current, so security fixes and runtime deprecations (like
 # Node 20 in 2026) arrive as PRs instead of alerts or warnings: the GitHub
-# Actions in .github/workflows/, the Worker's npm dev dependencies, and the
-# site's Ruby gems.
+# Actions in .github/workflows/, the Worker's npm dev dependencies, the site's
+# Ruby gems, and the image optimizer's Pillow.
 #
 # Version updates come grouped, at most one PR per ecosystem a week, on Monday
 # mornings (the first as soon as this file reaches main). That leaves time to
@@ -17,8 +17,9 @@
 #   script, builds the site and runs check-build.sh. A Worker dependency only
 #   goes live with a manual `npx wrangler deploy`; gems take effect on the
 #   next main build.
-# - Action PRs only exercise checkout, setup-ruby and setup-node; the other
-#   actions in build.yml sit behind main-only `if:`s, so the main run after
+# - Pillow PRs are fully tested by the image-optimizer job.
+# - Action PRs only exercise checkout, setup-ruby, setup-node and setup-python;
+#   the other actions in build.yml sit behind main-only `if:`s, so the main run after
 #   merging is their first test: check it's green and that "Upload Pages
 #   artifact" logs a final size close to the previous run's.
 #   create-pull-request (sync-medium.yml) runs only on a manual Medium sync:
@@ -65,4 +66,18 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "Site deps"
+    labels: []
+
+  - package-ecosystem: pip
+    directory: /.github/scripts/optimize-images-test
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Helsinki
+    groups:
+      image-optimizer:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Image optimizer deps"
     labels: []

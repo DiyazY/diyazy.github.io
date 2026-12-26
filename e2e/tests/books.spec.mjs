@@ -49,8 +49,8 @@ function expectHref(href, e) {
 const featured = SHELVES.filter((s) => s.layout === 'featured').flatMap((s) => s.items);
 const multi = featured.find((b) => b.editions.length > 1);
 
-// A featured book with several editions, and the edition a visitor from that
-// locale would choose: one sold on their marketplace, else one in their language.
+// The edition a visitor from that locale would pick: one sold on their
+// marketplace (when they have one), else one in their language.
 function editionFor(book, { store, lang }) {
   return book.editions.find((e) => e.store === store) ?? book.editions.find((e) => e.lang === lang);
 }
@@ -78,12 +78,12 @@ async function expectChosen(card, book, e) {
 
 for (const visitor of [
   { locale: 'en-GB', store: 'co.uk', lang: 'en' },
-  { locale: 'fi-FI', store: 'fi', lang: 'fi' },
+  { locale: 'fi-FI', store: null, lang: 'fi' }, // no Amazon marketplace of their own
 ]) {
   test.describe(`a visitor with locale ${visitor.locale}`, () => {
     test.use({ locale: visitor.locale });
 
-    test('starts on the default edition and can switch to theirs', async ({ page }) => {
+    test('gets the first edition whatever the locale, and can pick another with a chip', async ({ page }) => {
       if (!multi) throw new Error('_data/books.yml has no featured book with more than one edition');
       const mine = editionFor(multi, visitor);
       if (!mine) throw new Error(`no ${multi.slug} edition for ${visitor.locale}`);

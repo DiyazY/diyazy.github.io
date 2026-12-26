@@ -1,4 +1,4 @@
-import { test, expect, expectNoSidewaysScroll, readJson, newestPost } from './fixtures.mjs';
+import { test, expect, expectNoSidewaysScroll, readJson, newestPost, urlEndsWith } from './fixtures.mjs';
 
 // The copy-link button and the keyboard shortcuts on a post page. Texts and
 // keys as promised in assets/js/share-copy.js, assets/js/shortcuts.js and
@@ -52,7 +52,7 @@ test.describe('copy link', () => {
     await page.getByRole('button', { name: 'Copy link' }).click();
     await expect(status).toHaveText(FAILED);
     await expect(status).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`${post.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+    await expect(page).toHaveURL(urlEndsWith(post.path));
     await expectNoSidewaysScroll(page);
   });
 });
@@ -80,7 +80,7 @@ test.describe('keyboard shortcuts', () => {
       expect(href).toBeTruthy();
       await page.locator('h1.post-title').click();
       await page.keyboard.press(key);
-      await expect(page).toHaveURL(new RegExp(`${href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+      await expect(page).toHaveURL(urlEndsWith(href));
       await expect(page.locator('h1.post-title')).toBeVisible();
     });
   }
@@ -88,7 +88,7 @@ test.describe('keyboard shortcuts', () => {
   test('the same keys typed in the search or subscribe field are just typing', async ({ page }) => {
     const post = middlePost();
     await page.goto(post.path);
-    const here = new RegExp(`${post.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+    const here = urlEndsWith(post.path);
 
     const search = page.locator('#search-input');
     await search.click();

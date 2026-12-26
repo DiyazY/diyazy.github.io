@@ -36,6 +36,11 @@ export async function expectNoSidewaysScroll(page) {
   expect(scrollWidth, 'page scrolls sideways').toBeLessThanOrEqual(clientWidth);
 }
 
+// A pattern for toHaveURL: the address ends with exactly this path.
+export function urlEndsWith(path) {
+  return new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+}
+
 export function readJson(name) {
   return JSON.parse(readFileSync(`${SITE}/${name}`, 'utf8'));
 }

@@ -241,7 +241,7 @@ expect_icons_fail "manifest not JSON" assets/site.webmanifest 's.sub!("{", "")' 
 expect_toc_fail() {
   rm -rf "$work/site" && cp -R "$SITE" "$work/site"
   local post
-  post="$(grep -rlF 'class="toc-list"' "$work/site"/2* 2>/dev/null | head -1)"
+  post="$(grep -rlF 'class="toc-list"' "$work/site"/2* 2>/dev/null | sort | head -1)"
   [ -n "$post" ] || { printf '  FAIL  %s: no post with a TOC in the build\n' "$1"; fails=$((fails + 1)); return; }
   ruby -e 'f = ARGV[0]; s = File.read(f, encoding: "UTF-8"); '"$2"' or abort; File.write(f, s)' "$post" \
     || { printf '  FAIL  %s: fixture edit matched nothing\n' "$1"; fails=$((fails + 1)); return; }
@@ -257,13 +257,15 @@ expect_toc_fail() {
 
 echo
 echo "Testing check-build.sh against a broken table of contents"
-toc_a='%r{(<ol class="toc-list".*?<a href="#)([^"]*)(">)([^<]*)(</a>)}m'
+# (?!</ol>) keeps both patterns inside the TOC, never a link in the post body.
+toc_a='%r{(<ol class="toc-list"(?:(?!</ol>).)*?<a href="#)([^"]*)(">)([^<]*)(</a>)}m'
 # The old include kept only the text after the heading's last inline tag.
 # Edits the first entry of two or more words, so the cut changes its text.
-toc_words='%r{(<ol class="toc-list".*?<a href="#)([^"]*)(">)([^<]*\S\s+\S[^<]*)(</a>)}m'
+toc_words='%r{(<ol class="toc-list"(?:(?!</ol>).)*?<a href="#)([^"]*)(">)([^<]*\S\s+\S[^<]*)(</a>)}m'
 expect_toc_fail "entry cut short" "s.sub!($toc_words) { \$1 + \$2 + \$3 + \$4.split.last + \$5 }" 'but h2 #'
 expect_toc_fail "empty entry" "s.sub!($toc_a) { \$1 + \$2 + \$3 + \$5 }" 'empty entry for #'
 expect_toc_fail "entry links nowhere" "s.sub!($toc_a) { \$1 + %q(nope) + \$3 + \$4 + \$5 }" 'links to #nope, no h2 has that id'
+expect_toc_fail "entry without a # link" "s.sub!($toc_a) { \$1.chomp(%q(#)) + %q(/blog.html) + \$3 + \$4 + \$5 }" 'has no #heading link'
 
 echo
 echo "Testing check-build.sh against published repo-only folders"

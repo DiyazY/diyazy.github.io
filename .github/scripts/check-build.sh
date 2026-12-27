@@ -181,9 +181,12 @@ if ruby -e '
       h2s = {}
       html.scan(%r{<h2\b[^>]*\bid="([^"]*)"[^>]*>(.*?)</h2>}m) { |id, inner| h2s[id] ||= text.(inner) }
       html.scan(%r{<ol class="toc-list".*?</ol>}m).each do |ol|
-        ol.scan(%r{<a[^>]*href="#([^"]*)"[^>]*>(.*?)</a>}m) do |id, label|
+        ol.scan(%r{<a\b([^>]*)>(.*?)</a>}m) do |attrs, label|
+          id = attrs[/href="#([^"]*)"/, 1]
           got = text.(label)
-          if got.empty?
+          if id.nil?
+            bad << "#{f}: entry \"#{got}\" has no #heading link"
+          elsif got.empty?
             bad << "#{f}: empty entry for ##{id}"
           elsif !h2s.key?(id)
             bad << "#{f}: entry \"#{got}\" links to ##{id}, no h2 has that id"
@@ -195,7 +198,7 @@ if ruby -e '
     end
     abort(bad.uniq.join("\n")) unless bad.empty?
   ' "$SITE" >"$tmp" 2>&1; then
-  pass "TOC entries all carry heading text"
+  pass "TOC entries match the headings they link to"
 else
   fail "post(s) with a TOC entry that is empty or differs from its heading (heading-text extraction broke), or the check itself errored:"
   sed "s#^$SITE/#          #" "$tmp"

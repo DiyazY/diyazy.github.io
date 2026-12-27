@@ -143,6 +143,73 @@ describe('subscribe form script', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('after api.js failed once, the next press loads it again and sends the form exactly once', async () => {
+    form().dispatchEvent(new Event('focusin', { bubbles: true }));
+    appended[0].onerror!(new Event('error'));
+    typeEmail('reader@example.com');
+    submit(); // reports the failure first, without a new load
+    expect(status().textContent).toContain("The bot check didn't load");
+    expect(appended).toHaveLength(1);
+
+    // Touching the form again is not a retry: no automatic reloads.
+    form().dispatchEvent(new Event('focusin', { bubbles: true }));
+    expect(appended).toHaveLength(1);
+
+    submit();
+    expect(appended).toHaveLength(2);
+    expect(appended[1].src).toContain('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+    expect(status().textContent).toBe("Checking you're not a bot…");
+    expect(button().disabled).toBe(true);
+    submit(); // a second press while waiting changes nothing
+    expect(appended).toHaveLength(2);
+
+    const ts = loadTurnstile();
+    expect(ts.execute).toHaveBeenCalledTimes(1);
+    answer(200, { ok: true });
+    ts.widgets.get('w1')!.callback('tok');
+    await vi.waitFor(() => expect(status().textContent).toBe('Almost done: check your inbox and click the link to confirm.'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(events).toEqual([
+      { status: 'failed', reason: 'blocked', location: 'post' },
+      { status: 'submitted', programmes: false, location: 'post' },
+    ]);
+  });
+
+  it('shows the ad-blocker message again when the retry fails too, and the press after that tries once more', () => {
+    form().dispatchEvent(new Event('focusin', { bubbles: true }));
+    appended[0].onerror!(new Event('error'));
+    typeEmail('reader@example.com');
+    submit();
+    submit(); // retry
+    expect(appended).toHaveLength(2);
+
+    status().textContent = '';
+    appended[1].onerror!(new Event('error'));
+    expect(status().textContent).toContain("The bot check didn't load");
+    expect(status().querySelector('a')!.getAttribute('href')).toBe('/feed.xml');
+    expect(button().disabled).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(events.filter((e) => e.reason === 'blocked')).toHaveLength(2);
+
+    // That failure was shown to this form, so its next press loads at once.
+    submit();
+    expect(appended).toHaveLength(3);
+  });
+
+  it('a form that was waiting when api.js failed loads again on its next press', () => {
+    typeEmail('reader@example.com');
+    submit();
+    expect(appended).toHaveLength(1);
+    appended[0].onerror!(new Event('error'));
+    expect(status().textContent).toContain("The bot check didn't load");
+    expect(button().disabled).toBe(false);
+
+    submit();
+    expect(appended).toHaveLength(2);
+    expect(status().textContent).toBe("Checking you're not a bot…");
+    expect(events).toEqual([{ status: 'failed', reason: 'blocked', location: 'post' }]);
+  });
+
   it('runs the check on submit once Turnstile loads, then sends the form', async () => {
     typeEmail(' reader@example.com ');
     (form().elements.namedItem('programmes') as HTMLInputElement).checked = true;

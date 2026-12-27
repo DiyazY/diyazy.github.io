@@ -29,7 +29,7 @@
     server: 'Something went wrong on my side. Please try again later.',
     network: "Couldn't reach the server. Check your connection and try again.",
     pending: 'The bot check is taking too long. Please try again.',
-    blocked: "The bot check didn't load (an ad blocker?). Allow challenges.cloudflare.com, or follow the",
+    blocked: "The bot check didn't load (an ad blocker?). Press Subscribe to try again, allow challenges.cloudflare.com, or follow the",
     widget: "The bot check couldn't start. Reload the page, or follow the"
   };
   // These messages end with a link to the RSS feed.

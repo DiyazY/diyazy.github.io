@@ -97,7 +97,7 @@ test('subscribe: after the bot check failed to load once, the next press loads i
 
   await form.locator('input[name="email"]').fill('reader@example.com');
   await button.click();
-  await expect(status).toHaveText(/bot check didn't load/);
+  await expect(status).toHaveText(/bot check didn't load.*Press Subscribe to try again/);
   await expect(button).toBeEnabled();
   expect(scriptLoads).toBe(1);
 

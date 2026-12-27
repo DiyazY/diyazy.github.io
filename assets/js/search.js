@@ -135,7 +135,7 @@ import { prepareIndex, search, excerpt, highlight, escapeHtml } from './search-c
     // shown meanwhile, so no false "No results").
     if (indexState !== 'ready') return;
 
-    const matches = search(searchIndex, query); // title matches first
+    const matches = search(searchIndex, query); // best matches first
 
     // Let analytics (assets/js/analytics.js) observe the search with the true
     // match count, before we cap the displayed list below. No-op if nothing is

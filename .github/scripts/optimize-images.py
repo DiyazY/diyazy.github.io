@@ -20,9 +20,10 @@ Commands (run from anywhere; needs Pillow:
 
   optimize-images.py strip-gps
       Fix what `check` reports for PNGs and WebPs: remove the GPS data from
-      their EXIF (orientation and other tags stay) and drop their XMP, which
-      can repeat the location. Only those metadata chunks are rewritten, so
-      pixels, colour profile, transparency and animation stay byte for byte.
+      their EXIF (orientation, date and other standard tags stay; the embedded
+      thumbnail goes) and drop their XMP, which can repeat the location. Only
+      those metadata chunks are rewritten, so pixels, colour profile,
+      transparency and animation stay byte for byte.
       Files that pass `check` are left untouched.
 
   optimize-images.py png-to-jpeg FILE.png [...]
@@ -37,6 +38,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import shutil
 import struct
 import sys
 import zlib
@@ -101,17 +103,21 @@ def fix_commands(report: list[tuple[Path, str]]) -> list[str]:
 
 
 def exif_without_gps(raw: bytes) -> bytes:
-    """Raw TIFF EXIF minus the GPS IFD, or b"" when nothing else is left."""
+    """Raw TIFF EXIF minus the GPS IFD, or b"" when nothing else is left.
+    Raises ValueError when Pillow can't read or write a damaged EXIF block."""
     exif = Image.Exif()
-    exif.load(raw)
-    exif.pop(GPS_IFD, None)  # tobytes() writes the other sub-IFDs back
-    return exif.tobytes()[6:] if len(exif) else b""  # tobytes() adds b"Exif\0\0"
+    try:
+        exif.load(raw)
+        exif.pop(GPS_IFD, None)  # tobytes() writes the Exif and Interop IFDs back, not the thumbnail
+        return exif.tobytes()[6:] if len(exif) else b""  # tobytes() adds b"Exif\0\0"
+    except (TypeError, SyntaxError, KeyError, IndexError) as e:
+        raise ValueError(f"damaged EXIF ({e}); remove it by hand") from e
 
 
 def strip_png(data: bytes) -> bytes:
     """Rewrite the eXIf chunk without GPS and drop XMP; other chunks are copied as is."""
-    out, pos = [data[:8]], 8
-    while pos < len(data):
+    out, pos, kind = [data[:8]], 8, b""
+    while pos < len(data) and kind != b"IEND":
         (length,) = struct.unpack(">I", data[pos:pos + 4])
         kind = data[pos + 4:pos + 8]
         body = data[pos + 8:pos + 8 + length]
@@ -125,7 +131,7 @@ def strip_png(data: bytes) -> bytes:
         elif kind == b"iTXt" and body.startswith(b"XML:com.adobe.xmp\0"):
             continue
         out.append(chunk)
-    return b"".join(out)
+    return b"".join(out) + data[pos:]  # anything after the image is copied as is
 
 
 def strip_webp(data: bytes) -> bytes:
@@ -134,7 +140,8 @@ def strip_webp(data: bytes) -> bytes:
     if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
         raise ValueError("not a RIFF WebP file")
     chunks, pos = [], 12
-    while pos + 8 <= len(data):
+    end = min(len(data), 8 + struct.unpack("<I", data[4:8])[0])
+    while pos + 8 <= end:
         kind = data[pos:pos + 4]
         (size,) = struct.unpack("<I", data[pos + 4:pos + 8])
         chunks.append([kind, data[pos + 8:pos + 8 + size]])
@@ -157,7 +164,8 @@ def strip_webp(data: bytes) -> bytes:
     body = b"WEBP" + b"".join(
         kind + struct.pack("<I", len(b)) + b + b"\0" * (len(b) & 1) for kind, b in kept
     )
-    return b"RIFF" + struct.pack("<I", len(body)) + body
+    # anything after the image is copied as is
+    return b"RIFF" + struct.pack("<I", len(body)) + body + data[end:]
 
 
 def strip_gps(path: Path) -> bool:
@@ -174,10 +182,18 @@ def strip_gps(path: Path) -> bool:
         new = strip_webp(data)
     else:
         raise ValueError(f"{fmt} file; only PNG and WebP are handled")
-    with Image.open(io.BytesIO(new)) as im:  # e.g. GPS in a legacy text chunk
-        if has_gps(im):
+    with Image.open(io.BytesIO(new)) as im:
+        im.load()  # never replace a file with one that doesn't decode
+        if has_gps(im):  # e.g. in a legacy text chunk
             raise ValueError("GPS data is stored outside the EXIF chunk; remove it by hand")
-    path.write_bytes(new)
+    # Write beside the file, then swap: a full disk or Ctrl-C can't cut the image short.
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_bytes(new)
+        shutil.copymode(path, tmp)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
     return True
 
 

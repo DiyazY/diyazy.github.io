@@ -5,6 +5,7 @@ Run: python3 -m unittest discover -s .github/scripts/optimize-images-test
 
 import importlib.util
 import io
+import struct
 import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
@@ -174,7 +175,7 @@ class StripGps(unittest.TestCase):
         code, out = self.repo.run("check")
         self.assertEqual(code, 0, out)
         files = {p: p.read_bytes() for p in self.repo.path("assets/images").rglob("*.*")}
-        self.repo.run("strip-gps")
+        self.assertEqual(self.repo.run("strip-gps")[0], 0)
         self.assertEqual({p: p.read_bytes() for p in files}, files)
 
     def assert_metadata_kept(self, path, before_frames):
@@ -278,6 +279,59 @@ class StripGps(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("skipped: assets/images/legacy.png", out)
         self.assertEqual(png.read_bytes(), before)
+
+    def test_damaged_exif_is_skipped_and_the_rest_still_fixed(self):
+        # XResolution stored as text: Pillow reads it but can't write it back (TypeError)
+        tiff = struct.pack("<2sHIH", b"II", 42, 8, 2)
+        tiff += struct.pack("<HHI4s", 282, 2, 2, b"a\0")
+        tiff += struct.pack("<HHII", oi.GPS_IFD, 4, 1, 38) + struct.pack("<I", 0)
+        tiff += struct.pack("<HHHI4sI", 1, 1, 2, 2, b"N\0", 0)
+        bad = self.repo.path("assets/images/a-bad.png")
+        good = self.repo.path("assets/images/b-good.png")
+        Image.new("RGB", (5, 5)).save(bad, exif=tiff)
+        Image.new("RGB", (5, 5)).save(good, exif=gps_exif())
+        before = bad.read_bytes()
+        code, out = self.repo.run("strip-gps")
+        self.assertEqual(code, 1, out)
+        self.assertIn("skipped: assets/images/a-bad.png: damaged EXIF", out)
+        self.assertIn("b-good.png: GPS removed", out)
+        self.assertEqual(bad.read_bytes(), before)
+        with Image.open(good) as im:
+            self.assertFalse(oi.has_gps(im))
+
+    def test_failed_write_leaves_the_image_whole(self):
+        png = self.repo.path("assets/images/g.png")
+        Image.new("RGB", (5, 5)).save(png, exif=gps_exif())
+        before = png.read_bytes()
+
+        def disk_full(path, data):
+            with open(path, "wb") as f:
+                f.write(data[:10])
+            raise OSError("No space left on device")
+
+        with mock.patch.object(Path, "write_bytes", disk_full):
+            code, out = self.repo.run("strip-gps")
+        self.assertEqual(code, 1, out)
+        self.assertIn("skipped: assets/images/g.png: No space left", out)
+        self.assertEqual(png.read_bytes(), before)
+        self.assertEqual([p.name for p in png.parent.glob("g.png*")], ["g.png"])
+
+    def test_odd_sized_chunks_and_data_after_the_image_survive(self):
+        icc = b"\1" * 127  # odd: WebP pads it, the size field doesn't count the pad
+        for name in ("t.png", "t.webp"):
+            for tail in (b"xyz", b"tail longer than a chunk header"):
+                with self.subTest(name=name, tail=tail):
+                    path = self.repo.path("assets/images/" + name)
+                    self.rgba().save(path, exif=gps_exif(), icc_profile=icc, lossless=True)
+                    path.write_bytes(path.read_bytes() + tail)
+                    before = frames(path)
+                    code, out = self.repo.run("strip-gps")
+                    self.assertEqual(code, 0, out)
+                    self.assertTrue(path.read_bytes().endswith(tail))
+                    self.assertEqual(frames(path), before)
+                    with Image.open(path) as im:
+                        self.assertFalse(oi.has_gps(im))
+                        self.assertEqual(im.info.get("icc_profile"), icc)
 
 
 class PngToJpeg(unittest.TestCase):

@@ -92,7 +92,7 @@ test('search.json indexes whole posts as plain text', () => {
   assert.match(line, /replace: '&amp;', '&' \| jsonify/, '&amp; decoded last');
 });
 
-test('every word must appear, in any field, not next to each other', () => {
+test('every word must appear, in any field, not necessarily next to each other', () => {
   const index = prepareIndex([
     post('Kafka at work', 'later we moved the data to timescale'),
     post('Only Kafka', 'no second word here'),
@@ -110,20 +110,21 @@ test('a double space still finds the phrase', () => {
   assert.equal(highlight('event streaming', 'event  streaming'), '<mark>event streaming</mark>');
 });
 
-test('multi-word ranking: phrase in title, words in title, phrase in body, rest', () => {
+test('multi-word ranking: phrase in title, words in title, phrase in body or tags, rest', () => {
   const index = prepareIndex([
     post('Rest', 'go is fast, and so is rust'),
     post('Body phrase', 'about rust go interop'),
     post('Go then Rust', 'body'),
+    post('Go and Rust', 'body'),
     post('Rest two', 'nothing', 'go, rust'),
     post('Rust Go tips', 'body'),
     post('Tag phrase', 'nothing', 'rust go'),
   ]);
   assert.deepEqual(titles(search(index, 'rust go')),
-    ['Rust Go tips', 'Go then Rust', 'Body phrase', 'Tag phrase', 'Rest', 'Rest two']);
+    ['Rust Go tips', 'Go then Rust', 'Go and Rust', 'Body phrase', 'Tag phrase', 'Rest', 'Rest two']);
 });
 
-test('a one-word query keeps its old results and order', () => {
+test('a one-word query: title matches first, then index order', () => {
   const index = prepareIndex([
     post('Newest', 'mentions routine in passing'),
     post('Tagged', 'nothing', 'routine, ai'),
@@ -141,8 +142,20 @@ test('one-letter words count for matching; short queries still match nothing', (
     post('Vitamin D', 'sun'),
   ]);
   assert.deepEqual(titles(search(index, 'vitamin c')), ['Vitamin C']);
+  assert.deepEqual(titles(search(index, 'c vitamin')), ['Vitamin C']);
   assert.deepEqual(search(index, ' c '), []);
-  assert.deepEqual(search(index, ' c '), []);
+  assert.deepEqual(search(index, '\u00a0c\u00a0'), []);
+});
+
+test('a query of only one-letter words is looked up as the phrase', () => {
+  const index = prepareIndex([
+    post('Cocoa and bread', 'has an a, a b and a c, apart'),
+    post('Plan', 'from a  to b'),
+    post('Testing', 'we ran an a b test'),
+  ]);
+  assert.deepEqual(titles(search(index, 'b c')), []);
+  assert.deepEqual(titles(search(index, 'a  b')), ['Cocoa and bread', 'Testing']);
+  assert.equal(highlight('an a b test', 'a b'), 'an <mark>a b</mark> test');
 });
 
 test('regex characters in words are literal', () => {
@@ -167,6 +180,7 @@ test('overlapping and touching word matches share one mark', () => {
   assert.equal(highlight('database', 'data base'), '<mark>database</mark>');
   assert.equal(highlight('abcd', 'abc bcd'), '<mark>abcd</mark>');
   assert.equal(highlight('xx timescaledb yy', 'scale timescale db'), 'xx <mark>timescaledb</mark> yy');
+  assert.equal(highlight('timescaledb', 'timescaledb scale x'), '<mark>timescaledb</mark>', 'a match inside a longer one');
   assert.equal(highlight('a <= b && c', '&& <='), 'a <mark>&lt;=</mark> b <mark>&amp;&amp;</mark> c');
   assert.equal(highlight('<<x', '<< <x'), '<mark>&lt;&lt;x</mark>', 'escaped after merging');
   assert.equal(highlight('I’m Bob’s', "bob's i'm"), '<mark>I’m</mark> <mark>Bob’s</mark>');

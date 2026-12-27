@@ -47,10 +47,13 @@ export function prepareIndex(items) {
   }));
 }
 
-// The folded query as words (split on any run of spaces) and as one phrase.
+// The folded query as words (split on any run of whitespace) and as one phrase.
+// Only one-letter words ("a b") are looked up as the phrase: letter by letter
+// they are in nearly every post.
 function terms(query) {
   const words = fold(String(query).trim()).split(/\s+/).filter(Boolean);
-  return { words, phrase: words.join(' ') };
+  const phrase = words.join(' ');
+  return { words: marked(words).length ? words : [phrase], phrase };
 }
 
 // Words worth pointing at in a snippet or a mark: a one-letter word ("c" in
@@ -79,7 +82,8 @@ export function search(prepared, query) {
 }
 
 // A plain-text snippet of content around the whole phrase, or failing that
-// around the first word of the query that the content has.
+// around the first word, in query order, that the content has (one-letter words
+// are skipped).
 export function excerpt(content, query) {
   const text = String(content || '');
   const folded = fold(text);
@@ -109,10 +113,11 @@ function ranges(haystack, needle) {
   return found;
 }
 
-// HTML for text with the whole phrase in <mark>, or each word when the phrase
-// is not there; overlapping or touching matches share one mark. Matching runs
-// on the raw text (fold keeps indexes in place); each piece is escaped
-// afterwards, so a mark never lands in an entity.
+// HTML for text with the whole phrase in <mark>, or each word longer than one
+// letter when the phrase is not there; overlapping or touching matches share one
+// mark. Matching runs on the folded text; fold keeps indexes in place, so the
+// ranges cut the raw text. Each piece is escaped afterwards, so a mark never
+// lands in an entity.
 export function highlight(text, query) {
   const raw = String(text || '');
   const { words, phrase } = terms(query);

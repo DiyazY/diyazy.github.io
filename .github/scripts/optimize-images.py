@@ -18,6 +18,13 @@ Commands (run from anywhere; needs Pillow:
       width down to MAX_WIDTH, drop EXIF (keeps the colour profile) and
       re-save at JPEG_QUALITY. JPEGs that pass `check` are left untouched.
 
+  optimize-images.py strip-gps
+      Fix what `check` reports for PNGs and WebPs: remove the GPS data from
+      their EXIF (orientation and other tags stay) and drop their XMP, which
+      can repeat the location. Only those metadata chunks are rewritten, so
+      pixels, colour profile, transparency and animation stay byte for byte.
+      Files that pass `check` are left untouched.
+
   optimize-images.py png-to-jpeg FILE.png [...]
       Convert opaque PNGs (photos, illustrations) to JPEG next to them, delete
       the PNG and rewrite every reference to it in the repo's sources. Name the
@@ -30,7 +37,9 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -72,17 +81,104 @@ def image_files(root: Path) -> list[Path]:
     return sorted(p for p in images.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
 
 
-def check(root: Path) -> list[str]:
+def check(root: Path) -> list[tuple[Path, str]]:
+    """(path, problem) for every problem found."""
     report = []
     for path in image_files(root):
-        rel = path.relative_to(root)
         if path.suffix.lower() in JPEG_SUFFIXES:
             problems = jpeg_problems(path)
         else:
             with Image.open(path) as im:
                 problems = ["carries GPS location"] if has_gps(im) else []
-        report += [f"{rel}: {p}" for p in problems]
+        report += [(path, p) for p in problems]
     return report
+
+
+def fix_commands(report: list[tuple[Path, str]]) -> list[str]:
+    """The commands that fix `report`: `jpeg` for JPEGs, `strip-gps` for the rest."""
+    jpegs = {path.suffix.lower() in JPEG_SUFFIXES for path, _ in report}
+    return [cmd for cmd, needed in (("jpeg", True in jpegs), ("strip-gps", False in jpegs)) if needed]
+
+
+def exif_without_gps(raw: bytes) -> bytes:
+    """Raw TIFF EXIF minus the GPS IFD, or b"" when nothing else is left."""
+    exif = Image.Exif()
+    exif.load(raw)
+    exif.pop(GPS_IFD, None)  # tobytes() writes the other sub-IFDs back
+    return exif.tobytes()[6:] if len(exif) else b""  # tobytes() adds b"Exif\0\0"
+
+
+def strip_png(data: bytes) -> bytes:
+    """Rewrite the eXIf chunk without GPS and drop XMP; other chunks are copied as is."""
+    out, pos = [data[:8]], 8
+    while pos < len(data):
+        (length,) = struct.unpack(">I", data[pos:pos + 4])
+        kind = data[pos + 4:pos + 8]
+        body = data[pos + 8:pos + 8 + length]
+        chunk = data[pos:pos + 12 + length]
+        pos += 12 + length
+        if kind == b"eXIf":
+            body = exif_without_gps(body)
+            if not body:
+                continue
+            chunk = struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+        elif kind == b"iTXt" and body.startswith(b"XML:com.adobe.xmp\0"):
+            continue
+        out.append(chunk)
+    return b"".join(out)
+
+
+def strip_webp(data: bytes) -> bytes:
+    """Rewrite the EXIF chunk without GPS and drop XMP, keeping the VP8X flags
+    and RIFF size right; the image chunks are copied as is."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        raise ValueError("not a RIFF WebP file")
+    chunks, pos = [], 12
+    while pos + 8 <= len(data):
+        kind = data[pos:pos + 4]
+        (size,) = struct.unpack("<I", data[pos + 4:pos + 8])
+        chunks.append([kind, data[pos + 8:pos + 8 + size]])
+        pos += 8 + size + (size & 1)
+    kept = []
+    for kind, body in chunks:
+        if kind == b"EXIF":
+            body = exif_without_gps(body)
+            if not body:
+                continue
+        elif kind == b"XMP ":
+            continue
+        kept.append([kind, body])
+    for chunk in kept:
+        if chunk[0] == b"VP8X":
+            flags = chunk[1][0] & ~0x0C  # 0x08 EXIF, 0x04 XMP
+            if any(kind == b"EXIF" for kind, _ in kept):
+                flags |= 0x08
+            chunk[1] = bytes([flags]) + chunk[1][1:]
+    body = b"WEBP" + b"".join(
+        kind + struct.pack("<I", len(b)) + b + b"\0" * (len(b) & 1) for kind, b in kept
+    )
+    return b"RIFF" + struct.pack("<I", len(body)) + body
+
+
+def strip_gps(path: Path) -> bool:
+    """Remove GPS from one PNG/WebP if it fails `check`; returns True if rewritten.
+    Raises ValueError when the location cannot be removed this way."""
+    with Image.open(path) as im:
+        if not has_gps(im):
+            return False
+        fmt = im.format
+    data = path.read_bytes()
+    if fmt == "PNG":
+        new = strip_png(data)
+    elif fmt == "WEBP":
+        new = strip_webp(data)
+    else:
+        raise ValueError(f"{fmt} file; only PNG and WebP are handled")
+    with Image.open(io.BytesIO(new)) as im:  # e.g. GPS in a legacy text chunk
+        if has_gps(im):
+            raise ValueError("GPS data is stored outside the EXIF chunk; remove it by hand")
+    path.write_bytes(new)
+    return True
 
 
 def shrink(im: Image.Image) -> Image.Image:
@@ -180,6 +276,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check")
     sub.add_parser("jpeg")
+    sub.add_parser("strip-gps")
     conv = sub.add_parser("png-to-jpeg")
     conv.add_argument("files", nargs="+", type=Path)
     args = parser.parse_args(argv)
@@ -187,10 +284,11 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
 
     if args.command == "check":
         report = check(root)
-        for line in report:
-            print(line)
+        for path, problem in report:
+            print(f"{path.relative_to(root)}: {problem}")
         if report:
-            print(f"{len(report)} problem(s); fix with: {Path(__file__).name} jpeg", file=sys.stderr)
+            fixes = " and ".join(f"{Path(__file__).name} {cmd}" for cmd in fix_commands(report))
+            print(f"{len(report)} problem(s); fix with: {fixes}", file=sys.stderr)
             return 1
         print("images OK")
         return 0
@@ -206,6 +304,22 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                     print(f"{path.relative_to(root)}: {result[0] // 1000} KB -> {result[1] // 1000} KB")
         print(f"JPEGs: {total_old // 1000} KB -> {total_new // 1000} KB")
         return 0
+
+    if args.command == "strip-gps":
+        fixed = status = 0
+        for path in image_files(root):
+            if path.suffix.lower() in JPEG_SUFFIXES:
+                continue
+            rel = path.relative_to(root)
+            try:
+                if strip_gps(path):
+                    fixed += 1
+                    print(f"{rel}: GPS removed")
+            except (ValueError, OSError, struct.error) as e:
+                print(f"skipped: {rel}: {e}", file=sys.stderr)
+                status = 1
+        print(f"PNG/WebP: GPS removed from {fixed} file(s)")
+        return status
 
     total_old = total_new = 0
     status = 0

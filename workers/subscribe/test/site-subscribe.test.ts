@@ -210,6 +210,30 @@ describe('subscribe form script', () => {
     expect(events).toEqual([{ status: 'failed', reason: 'blocked', location: 'post' }]);
   });
 
+  it('with two forms, each shows a failed load once before its own press loads again', () => {
+    document.body.innerHTML = MARKUP + MARKUP;
+    new Function(SCRIPT)();
+    const [first, second] = Array.from(document.querySelectorAll('form'));
+    const press = (el: HTMLFormElement) => {
+      (el.elements.namedItem('email') as HTMLInputElement).value = 'reader@example.com';
+      el.dispatchEvent(new Event('submit', { cancelable: true }));
+    };
+    const says = (el: HTMLFormElement) => el.querySelector('.subscribe-status')!.textContent;
+
+    press(first);
+    appended[0].onerror!(new Event('error'));
+    expect(says(first)).toContain("The bot check didn't load");
+    expect(says(second)).toBe(''); // it wasn't waiting, so it says nothing yet
+
+    press(second); // hears of the failure first
+    expect(says(second)).toContain("The bot check didn't load");
+    expect(appended).toHaveLength(1);
+
+    press(second);
+    expect(says(second)).toBe("Checking you're not a bot…");
+    expect(appended).toHaveLength(2);
+  });
+
   it('runs the check on submit once Turnstile loads, then sends the form', async () => {
     typeEmail(' reader@example.com ');
     (form().elements.namedItem('programmes') as HTMLInputElement).checked = true;

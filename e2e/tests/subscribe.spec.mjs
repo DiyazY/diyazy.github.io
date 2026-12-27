@@ -77,6 +77,38 @@ test('subscribe: a blocked bot check offers the RSS feed and sends nothing', asy
   expect(requests).toEqual([]);
 });
 
+test('subscribe: after the bot check failed to load once, the next press loads it again and sends', async ({ page }) => {
+  // First api.js request fails (connection dropped); the next one works.
+  let scriptLoads = 0;
+  await page.route('https://challenges.cloudflare.com/turnstile/**', (route) => {
+    scriptLoads++;
+    if (scriptLoads === 1) return route.abort('internetdisconnected');
+    return route.fulfill({ contentType: 'text/javascript', body: FAKE_TURNSTILE });
+  });
+  await page.goto('/subscribe/');
+  const form = page.locator('form[data-subscribe-form]').first();
+  const requests = [];
+  await page.route(await form.getAttribute('data-endpoint'), (route) => {
+    requests.push(route.request());
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}', headers: { 'access-control-allow-origin': '*' } });
+  });
+  const button = form.getByRole('button', { name: 'Subscribe' });
+  const status = form.locator('.subscribe-status');
+
+  await form.locator('input[name="email"]').fill('reader@example.com');
+  await button.click();
+  await expect(status).toHaveText(/bot check didn't load.*Press Subscribe to try again/);
+  await expect(button).toBeEnabled();
+  expect(scriptLoads).toBe(1);
+
+  await button.click();
+  await expect(status).toHaveText(/check your inbox/);
+  expect(scriptLoads).toBe(2);
+  expect(requests).toHaveLength(1);
+  // The failed tag is gone: only the working api.js is left on the page.
+  await expect(page.locator('script[src*="challenges.cloudflare.com"]')).toHaveCount(1);
+});
+
 test('subscribe: a bad address is refused before anything is sent', async ({ page }) => {
   const { form, requests } = await setUp(page, (route) => route.fulfill({ status: 200, body: '{"ok":true}' }));
   await form.locator('input[name="email"]').fill('not-an-email');

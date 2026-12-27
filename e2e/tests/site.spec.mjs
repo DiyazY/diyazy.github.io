@@ -75,13 +75,20 @@ test('search says when search.json fails, and Try again works', async ({ page })
   const post = newestPost();
   let fail = true;
   let fetches = 0;
-  await page.route('**/search.json', (route) => {
+  // fill() focuses the box (which starts a fetch) and then types. If that fetch failed in
+  // between, typing would rightly start another, so the failure waits until the text is in.
+  let typed;
+  const isTyped = new Promise((resolve) => { typed = resolve; });
+  await page.route('**/search.json', async (route) => {
     fetches++;
-    return fail ? route.fulfill({ status: 503, body: 'down' }) : route.fallback();
+    if (!fail) return route.fallback();
+    await isTyped;
+    return route.fulfill({ status: 503, body: 'down' });
   });
   // search.js logs the failure on purpose; that is not an uncaught error.
   await page.goto('/');
   await page.locator('#search-input').fill(post.title);
+  typed();
   const alert = page.locator('#search-results [role="alert"]');
   await expect(alert).toContainText("Search couldn't load");
   await expectNoSidewaysScroll(page);

@@ -29,7 +29,7 @@
     server: 'Something went wrong on my side. Please try again later.',
     network: "Couldn't reach the server. Check your connection and try again.",
     pending: 'The bot check is taking too long. Please try again.',
-    blocked: "The bot check didn't load (an ad blocker?). Allow challenges.cloudflare.com, or follow the",
+    blocked: "The bot check didn't load (an ad blocker?). Press Subscribe to try again, allow challenges.cloudflare.com, or follow the",
     widget: "The bot check couldn't start. Reload the page, or follow the"
   };
   // These messages end with a link to the RSS feed.
@@ -41,6 +41,10 @@
   if (!forms.length) return;
 
   var turnstileState = 'idle'; // idle | loading | ready | failed
+  // Counts failed loads. Each form remembers the last failure it has shown
+  // (form._failureShown), so a failure is reported once, then the next press
+  // loads again. Only a press retries: never focus, never a timer.
+  var turnstileFailures = 0;
 
   function loadTurnstile() {
     if (turnstileState !== 'idle') return;
@@ -49,9 +53,14 @@
     script.src = TURNSTILE_API;
     script.async = true;
     script.onerror = function () {
+      script.onerror = null;
+      if (script.parentNode) script.parentNode.removeChild(script); // dead tag
       turnstileState = 'failed';
+      turnstileFailures++;
       forms.forEach(function (form) {
-        if (form._pending) fail(form, 'blocked');
+        if (!form._pending) return;
+        form._failureShown = turnstileFailures;
+        fail(form, 'blocked');
       });
     };
     document.head.appendChild(script);
@@ -153,7 +162,13 @@
     var value = email.value.trim();
     // Check locally first so a typo doesn't spend a single-use bot-check token.
     if (!LOOKS_LIKE_EMAIL.test(value) || !email.checkValidity()) return fail(form, 'validation');
-    if (turnstileState === 'failed') return fail(form, 'blocked');
+    if (turnstileState === 'failed') {
+      if (form._failureShown !== turnstileFailures) {
+        form._failureShown = turnstileFailures;
+        return fail(form, 'blocked');
+      }
+      turnstileState = 'idle'; // already shown: this press tries again
+    }
 
     begin(form);
     setStatus(form, 'busy', MESSAGES.checking);

@@ -355,6 +355,23 @@ test('success path: results, one event with the true count, no error', async () 
   assert.deepEqual(p.errors, []);
 });
 
+test('a two-word query finds a post with the words apart and marks each', async () => {
+  const p = await load({ fetch: fetchSeq(() => ok([
+    ...POSTS,
+    { title: 'Rack power', url: '/power.html', content: 'cables run under the homelab floor' },
+  ])) });
+  p.focus();
+  await flush();
+  p.type('cables  homelab');
+  await tick(200);
+  assert.match(p.shown(), /Homelab notes/);
+  assert.match(p.shown(), /Rack power/);
+  assert.doesNotMatch(p.shown(), /Other/);
+  assert.match(p.results.innerHTML, /<mark>Homelab<\/mark> notes/);
+  assert.match(p.results.innerHTML, /<mark>cables<\/mark> run under the <mark>homelab<\/mark> floor/);
+  assert.deepEqual(p.searches().map(e => e.detail), [{ query: 'cables  homelab', resultsCount: 2 }]);
+});
+
 test('an empty but valid index says No results found', async () => {
   const f = fetchSeq(() => ok([]));
   const p = await load({ fetch: f });

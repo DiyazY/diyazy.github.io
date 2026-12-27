@@ -167,16 +167,29 @@ fi
 # by string-splitting the heading HTML; a wrong split yields numbered but
 # empty links. It shipped that way once, unseen, because no post had triggered
 # a TOC before. Any `.toc-list` anchor with blank text is that bug.
+# Each entry must also read exactly like the h2 it links to, tags stripped:
+# a split that keeps only the text after the last inline tag turned
+# "the constraint <em>is</em> the product" into "the product".
 # Branch on Ruby's exit status (like the JSON-LD checks below), not on empty
 # output — a bare 2>/dev/null + empty-check would pass silently if Ruby ever
 # raised (e.g. on a bad byte), the exact fail-green this file exists to catch.
 if ruby -e '
+    text = ->(s) { s.gsub(/<[^>]*>/, "").gsub(/\s+/, " ").strip }
     bad = []
     Dir.glob(File.join(ARGV[0], "2*", "**", "*.html")).each do |f|
       html = File.read(f, encoding: "UTF-8").scrub
+      h2s = {}
+      html.scan(%r{<h2\b[^>]*\bid="([^"]*)"[^>]*>(.*?)</h2>}m) { |id, inner| h2s[id] ||= text.(inner) }
       html.scan(%r{<ol class="toc-list".*?</ol>}m).each do |ol|
-        ol.scan(%r{<a[^>]*>(.*?)</a>}m) do |m|
-          bad << f if m[0].gsub(/<[^>]*>/, "").strip.empty?
+        ol.scan(%r{<a[^>]*href="#([^"]*)"[^>]*>(.*?)</a>}m) do |id, label|
+          got = text.(label)
+          if got.empty?
+            bad << "#{f}: empty entry for ##{id}"
+          elsif !h2s.key?(id)
+            bad << "#{f}: entry \"#{got}\" links to ##{id}, no h2 has that id"
+          elsif got != h2s[id]
+            bad << "#{f}: entry \"#{got}\" but h2 ##{id} reads \"#{h2s[id]}\""
+          end
         end
       end
     end
@@ -184,7 +197,7 @@ if ruby -e '
   ' "$SITE" >"$tmp" 2>&1; then
   pass "TOC entries all carry heading text"
 else
-  fail "post(s) with an empty TOC entry (heading-text extraction broke), or the check itself errored:"
+  fail "post(s) with a TOC entry that is empty or differs from its heading (heading-text extraction broke), or the check itself errored:"
   sed "s#^$SITE/#          #" "$tmp"
 fi
 

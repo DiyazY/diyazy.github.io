@@ -14,22 +14,24 @@
         {% for heading in headings %}
             {% if forloop.first == false %}
                 {%- comment -%}
-                  Isolate the heading first (up to </h2>), THEN drop the
-                  `id="...">` opening tag and keep the text after it — for
-                  plain heading text; inline markup in a heading (code, a
-                  link) would still truncate at its last '>'. Splitting by '>'
-                  first grabbed the tail of the body instead, so every entry
-                  rendered empty — invisible until a post finally had the h2
-                  sections needed to trigger the TOC at all.
+                  Cut the heading at </h2>, then remove only the h2's own
+                  opening tag (` id="...">`, up to its first '>') and strip
+                  the inline tags (em, code, a link) left in the text. Taking
+                  the text after the last '>' kept only what followed the last
+                  inline tag: "the constraint <em>is</em> the product" became
+                  "the product". strip_html leaves entities such as &amp; as
+                  they are, so the text stays escaped.
                 {%- endcomment -%}
-                {% assign heading_text = heading | split: '</h2>' | first | split: '>' | last %}
+                {% assign heading_inner = heading | split: '</h2>' | first %}
+                {% assign heading_open = heading_inner | split: '>' | first | append: '>' %}
+                {% assign heading_text = heading_inner | remove_first: heading_open | strip_html | strip %}
                 {% assign heading_id = heading | split: 'id="' %}
                 {% if heading_id.size > 1 %}
                     {% assign heading_id = heading_id[1] | split: '"' | first %}
                 {% else %}
                     {% assign heading_id = heading_text | slugify %}
                 {% endif %}
-                <li><a href="#{{ heading_id }}">{{ heading_text | strip_html }}</a></li>
+                <li><a href="#{{ heading_id }}">{{ heading_text }}</a></li>
             {% endif %}
         {% endfor %}
     </ol>

@@ -1,4 +1,6 @@
-import { test, expect, expectNoSidewaysScroll, readJson, newestPost, urlEndsWith } from './fixtures.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { test, expect, expectNoSidewaysScroll, readJson, newestPost, urlEndsWith, SITE } from './fixtures.mjs';
 
 // The copy-link button and the keyboard shortcuts on a post page. Texts and
 // keys as promised in assets/js/share-copy.js, assets/js/shortcuts.js and
@@ -110,5 +112,47 @@ test.describe('keyboard shortcuts', () => {
     await page.keyboard.press('ArrowRight');
     await expect(email).toBeFocused();
     await expect(page).toHaveURL(here);
+  });
+});
+
+// The table of contents: each entry reads like the whole heading it links to,
+// even when the heading has emphasis, code or a link inside it. Picks a built
+// post whose TOC links to such a heading, so it keeps working as posts change.
+function postWithMarkupInHeading() {
+  const files = readdirSync(SITE, { recursive: true }).filter((f) => /^2\d{3}[\\/].*\.html$/.test(f)).sort();
+  for (const f of files) {
+    const html = readFileSync(join(SITE, f), 'utf8');
+    if (html.includes('class="toc-list"') && /<h2\b[^>]*\bid="[^"]+"[^>]*>[^<]*<(em|strong|code|a)\b/.test(html)) {
+      return '/' + f.split(sep).join('/');
+    }
+  }
+  throw new Error('no built post has a TOC and a heading with inline markup');
+}
+
+test.describe('table of contents', () => {
+  test('each entry shows the full text of its heading and jumps to it', async ({ page }) => {
+    const path = postWithMarkupInHeading();
+    await page.goto(path);
+    const links = page.locator('.toc-list a');
+    const count = await links.count();
+    expect(count).toBeGreaterThan(1);
+    let withMarkup = 0;
+    for (let i = 0; i < count; i++) {
+      const link = links.nth(i);
+      const id = (await link.getAttribute('href')).slice(1);
+      const heading = page.locator(`h2[id="${id}"]`);
+      await expect(heading, `h2 #${id}`).toHaveCount(1);
+      const want = (await heading.textContent()).replace(/\s+/g, ' ').trim();
+      await expect(link).toHaveText(want);
+      if (await heading.locator('em, strong, code, a').count()) withMarkup++;
+    }
+    expect(withMarkup, 'headings with inline markup checked').toBeGreaterThan(0);
+
+    const last = links.nth(count - 1);
+    const href = await last.getAttribute('href');
+    await last.click();
+    await expect(page).toHaveURL(urlEndsWith(href));
+    await expect(page.locator(`h2[id="${href.slice(1)}"]`)).toBeInViewport();
+    await expectNoSidewaysScroll(page);
   });
 });

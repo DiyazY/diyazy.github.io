@@ -235,6 +235,36 @@ expect_icons_fail "manifest without a name" assets/site.webmanifest 's.sub!(%q("
 expect_icons_fail "favicon missing" assets/favicon-32x32.png 's.replace("")' "icon /assets/favicon-32x32.png missing"
 expect_icons_fail "manifest not JSON" assets/site.webmanifest 's.sub!("{", "")' "/assets/site.webmanifest is not JSON"
 
+# expect_toc_fail <name> <ruby snippet editing `s`, the first post with a TOC> <message>
+# Breaks that post's TOC in a copy of the site, then expects the TOC FAIL line
+# with "<message>" in the details printed under it.
+expect_toc_fail() {
+  rm -rf "$work/site" && cp -R "$SITE" "$work/site"
+  local post
+  post="$(grep -rlF 'class="toc-list"' "$work/site"/2* 2>/dev/null | head -1)"
+  [ -n "$post" ] || { printf '  FAIL  %s: no post with a TOC in the build\n' "$1"; fails=$((fails + 1)); return; }
+  ruby -e 'f = ARGV[0]; s = File.read(f, encoding: "UTF-8"); '"$2"' or abort; File.write(f, s)' "$post" \
+    || { printf '  FAIL  %s: fixture edit matched nothing\n' "$1"; fails=$((fails + 1)); return; }
+  if env -u CHECK_ALLOW_FUTURE "$REPO/.github/scripts/check-build.sh" "$work/site" > "$work/out" 2>&1; then
+    printf '  FAIL  %s: check-build.sh passed\n' "$1"; fails=$((fails + 1))
+  elif grep -qF 'FAIL  post(s) with a TOC entry' "$work/out" && grep -qF -- "$3" "$work/out"; then
+    printf '  ok    %s\n' "$1"
+  else
+    printf '  FAIL  %s: expected "%s" in:\n' "$1" "$3"; grep -A3 'FAIL' "$work/out" | sed 's/^/          /'
+    fails=$((fails + 1))
+  fi
+}
+
+echo
+echo "Testing check-build.sh against a broken table of contents"
+toc_a='%r{(<ol class="toc-list".*?<a href="#)([^"]*)(">)([^<]*)(</a>)}m'
+# The old include kept only the text after the heading's last inline tag.
+# Edits the first entry of two or more words, so the cut changes its text.
+toc_words='%r{(<ol class="toc-list".*?<a href="#)([^"]*)(">)([^<]*\S\s+\S[^<]*)(</a>)}m'
+expect_toc_fail "entry cut short" "s.sub!($toc_words) { \$1 + \$2 + \$3 + \$4.split.last + \$5 }" 'but h2 #'
+expect_toc_fail "empty entry" "s.sub!($toc_a) { \$1 + \$2 + \$3 + \$5 }" 'empty entry for #'
+expect_toc_fail "entry links nowhere" "s.sub!($toc_a) { \$1 + %q(nope) + \$3 + \$4 + \$5 }" 'links to #nope, no h2 has that id'
+
 echo
 echo "Testing check-build.sh against published repo-only folders"
 for d in e2e workers docs; do

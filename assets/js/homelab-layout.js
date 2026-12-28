@@ -81,6 +81,17 @@ export function topologyLayout(devices) {
   return out;
 }
 
+// Width and height of a layout from topologyLayout, with room for the meshes
+// and labels around the outermost nodes. The camera frames this box.
+export function topologySize(layout) {
+  const points = [...layout.values()];
+  const extent = (axis) => {
+    const v = points.map(p => p[axis]);
+    return Math.max(...v) - Math.min(...v);
+  };
+  return { width: extent('x') + 1.5, height: extent('y') + 1.4 };
+}
+
 // One link per device with an uplink, parent first.
 export function topologyLinks(devices) {
   return devices

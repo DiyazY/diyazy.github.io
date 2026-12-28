@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  TIERS, LAYER_GAP, LEAF_GAP, rackLayout, topologyLayout, topologyLinks, validate, easeInOut, lerp3,
+  TIERS, LAYER_GAP, LEAF_GAP, rackLayout, topologyLayout, topologyLinks, topologySize, validate, easeInOut, lerp3,
 } from '../../../assets/js/homelab-layout.js';
 
 const devices = [
@@ -80,6 +80,16 @@ test('parents sit centred over their children', () => {
 test('topology is horizontally centred', () => {
   const x = [...topologyLayout(devices).values()].map(p => p.x);
   assert.ok(Math.abs(Math.max(...x) + Math.min(...x)) < 1e-9);
+});
+
+test('topology size covers every node and grows with the tree', () => {
+  const layout = topologyLayout(devices);
+  const size = topologySize(layout);
+  for (const [id, p] of layout) {
+    assert.ok(Math.abs(p.x) < size.width / 2 && Math.abs(p.y) < size.height / 2, id);
+  }
+  const more = [...devices, { id: 'nas', tier: 'storage', kind: 'nas', uplink: 'switch' }];
+  assert.ok(Math.abs(topologySize(topologyLayout(more)).width - size.width - LEAF_GAP) < 1e-9);
 });
 
 test('usb-c link is typed', () => {

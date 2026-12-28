@@ -7,8 +7,8 @@
 # mentions; the rest is on you.
 #
 # Per device:
-#   id        unique slug; the scene and the list key on it (within one
-#             build only, so safe to rename)
+#   id        unique slug; the scene and the list key on it. A
+#             rename splits the homelab_device_selected analytics history
 #   name      display name
 #   short     optional shorter name for the network-view label
 #   model     hardware model

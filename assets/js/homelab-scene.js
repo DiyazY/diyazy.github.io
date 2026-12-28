@@ -14,7 +14,7 @@
 //   data-settled   "true" when no view transition is running
 //   data-motion    "full" | "reduced" (prefers-reduced-motion)
 import {
-  SHELF_GAP, SHELF_WIDTH, TIERS, easeInOut, lerp3, rackLayout, topologyLayout, topologyLinks, validate,
+  SHELF_GAP, SHELF_WIDTH, TIERS, easeInOut, lerp3, rackLayout, topologyLayout, topologyLinks, topologySize, validate,
 } from './homelab-layout.js';
 
 const container = document.getElementById('homelab-scene');
@@ -209,7 +209,7 @@ async function start() {
   // Where the camera rests in each view: {position, target}.
   // In portrait viewports the network tree is drawn left to right instead of
   // top to bottom (see setupNetworkView), so its bounding box turns too.
-  const NETWORK_SIZE = { width: 13.5, height: 7 };
+  const NETWORK_SIZE = topologySize(topologyLayout(devices));
   function cameraFor(view) {
     const target = new THREE.Vector3(RACK_TARGET.x, RACK_TARGET.y, RACK_TARGET.z);
     if (view === 'network') {

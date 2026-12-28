@@ -20,14 +20,14 @@
 #             order of this file.
 #   uplink    id of the device it plugs into, or "internet". Omit for things
 #             with no network link (fans, sensor). Builds the network view.
-#   link      usb-c-40g draws a USB-C link instead of ethernet (none in use now)
+#   link      usb-c-40g draws a USB-C link instead of ethernet
 #   links     optional [{label, url}] shown on the device's card
 
 intro: >-
   Two NUCs, three NVIDIA Jetson boards, seven Raspberry Pis and a NAS in one
   cabinet. It runs a K3s cluster, local LLM inference behind one endpoint, a
-  personal AI assistant and GPU research, and nothing leaves the lab: no cloud
-  models or APIs. Every machine in it is provisioned from code.
+  personal AI assistant and GPU research, with no cloud models. Every running
+  machine is provisioned from code; a few are not online yet.
   Drag to look around, pick a device to see what it does, or switch to the
   network view to see how it all connects.
 

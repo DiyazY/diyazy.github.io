@@ -515,7 +515,7 @@ function setupNetworkView({ THREE, CSS2DRenderer, CSS2DObject, scene, camera, co
     return { ...l, usb, mesh, packets };
   });
 
-  // Labels: device names in the network view, plus the USB-C link.
+  // Labels: device names in the network view, plus the first USB-C link if any.
   const labelRenderer = new CSS2DRenderer();
   // isolation keeps the renderer's per-label z-indexes inside this layer, so
   // labels never draw over the info card or the controls.

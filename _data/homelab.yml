@@ -2,11 +2,13 @@
 # cards and the plain-HTML device list all read this file.
 #
 # Public page, so: hardware, roles and service names only. Never add IPs,
-# hostnames, Tailscale/MagicDNS names, ports or SSH details — check-build.sh
-# fails the build if the page looks like it leaks any.
+# hostnames, Tailscale/MagicDNS names, ports or SSH details. check-build.sh
+# only catches private and Tailscale IPs, .lab names and Tailscale/MagicDNS
+# mentions; the rest is on you.
 #
 # Per device:
-#   id        stable slug; the scene and the list key on it
+#   id        unique slug; the scene and the list key on it (within one
+#             build only, so safe to rename)
 #   name      display name
 #   short     optional shorter name for the network-view label
 #   model     hardware model
@@ -14,13 +16,16 @@
 #   role      one line, what it is for
 #   services  list of what runs on it (may be empty)
 #   kind      mesh to draw: nuc jetson seeed pi4 pi3 pi-zero switch router
-#             nas fan ruuvi
+#             nas fan ruuvi (seeed = a Jetson in a Seeed Studio-style box,
+#             jetson = a bare devkit carrier; only the look differs)
 #   tier      shelf, top to bottom: network servers gpu pis storage; cooling
 #             sits on the cabinet roof. Position within a shelf follows the
 #             order of this file.
 #   uplink    id of the device it plugs into, or "internet". Omit for things
 #             with no network link (fans, sensor). Builds the network view.
-#   link      usb-c-40g draws a USB-C link instead of ethernet
+#   link      optional; usb-c-40g draws the uplink as a thick gold USB-C
+#             cable (the first one gets a "40 Gbps USB-C" label). Anything
+#             else, or nothing, draws ethernet. Not checked by check-build.sh.
 #   links     optional [{label, url}] shown on the device's card
 
 intro: >-
@@ -83,7 +88,7 @@ devices:
     model: Intel NUC, i7-10710U
     specs: 6C/12T · 64 GB DDR4 · 1 TB NVMe
     role: K3s agent, CPU models and the AI assistant
-    services: [K3s agent, llama.cpp CPU inference (Qwen3.6-35B-A3B MoE), Embeddings (Qwen3-Embedding-0.6B), OpenClaw assistant, Alerting, Lab DNS]
+    services: [K3s agent, llama.cpp CPU inference (Qwen3.6-35B-A3B MoE), Embeddings (Qwen3-Embedding-0.6B), OpenClaw assistant, Lab DNS]
     kind: nuc
     tier: servers
     uplink: sg108
@@ -102,10 +107,10 @@ devices:
     kind: ruuvi
     tier: servers
 
-  - id: orin-nx
+  - id: jetson-nx16
     name: Jetson Orin NX 16GB
     short: NX 16G
-    model: NVIDIA Jetson Orin NX 16GB (Seeed Studio box)
+    model: NVIDIA Jetson Orin NX 16GB
     specs: 8-core Arm · 16 GB · 128 GB NVMe · JetPack 6.2
     role: AI services board, the always-on chat model
     services: [llama.cpp GPU inference (gpt-oss-20b)]
@@ -113,7 +118,7 @@ devices:
     tier: gpu
     uplink: sg108
 
-  - id: orin-nx-8g
+  - id: jetson-nx8
     name: Jetson Orin NX 8GB
     short: NX 8G
     model: NVIDIA Jetson Orin NX 8GB (Orin Nano devkit carrier)
@@ -124,7 +129,7 @@ devices:
     tier: gpu
     uplink: sg108
 
-  - id: orin-nano
+  - id: jetson-nano
     name: Jetson Orin Nano Super
     short: Orin Nano
     model: NVIDIA Jetson Orin Nano 8GB Super

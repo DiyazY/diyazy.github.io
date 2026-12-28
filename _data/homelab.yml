@@ -20,13 +20,14 @@
 #             order of this file.
 #   uplink    id of the device it plugs into, or "internet". Omit for things
 #             with no network link (fans, sensor). Builds the network view.
-#   link      usb-c-40g for the Jetson <-> Seeed pairing; ethernet otherwise
+#   link      usb-c-40g draws a USB-C link instead of ethernet (none in use now)
 #   links     optional [{label, url}] shown on the device's card
 
 intro: >-
-  Two NUCs, a Jetson-and-Seeed GPU pair, seven Raspberry Pis and a NAS in one
-  cabinet. It runs a K3s cluster, local LLM inference and the self-hosted
-  services I use every day, and every machine in it is provisioned from code.
+  Two NUCs, three NVIDIA Jetson boards, seven Raspberry Pis and a NAS in one
+  cabinet. It runs a K3s cluster, local LLM inference behind one endpoint, a
+  personal AI assistant and GPU research, and nothing leaves the lab: no cloud
+  models or APIs. Every machine in it is provisioned from code.
   Drag to look around, pick a device to see what it does, or switch to the
   network view to see how it all connects.
 
@@ -66,8 +67,8 @@ devices:
     name: NUC-1
     model: Intel NUC, i7-10710U
     specs: 6C/12T · 64 GB DDR4 · 1 TB NVMe
-    role: K3s primary server, databases and app UIs
-    services: [K3s server, n8n, SolidTime, OpenClaw, Postgres]
+    role: K3s server, monitoring and app UIs
+    services: [K3s server, LiteLLM model router, VictoriaMetrics, VictoriaLogs, Grafana, n8n, Open WebUI, SearXNG]
     kind: nuc
     tier: servers
     uplink: sg108
@@ -81,8 +82,8 @@ devices:
     name: NUC-2
     model: Intel NUC, i7-10710U
     specs: 6C/12T · 64 GB DDR4 · 1 TB NVMe
-    role: K3s HA server and CPU inference
-    services: [K3s server, llama.cpp CPU inference (70B+), Open WebUI, OpenClaw, Obsidian sync]
+    role: K3s agent, CPU models and the AI assistant
+    services: [K3s agent, llama.cpp CPU inference (Qwen3.6-35B-A3B MoE), Embeddings (Qwen3-Embedding-0.6B), OpenClaw assistant, Alerting, Lab DNS]
     kind: nuc
     tier: servers
     uplink: sg108
@@ -101,36 +102,46 @@ devices:
     kind: ruuvi
     tier: servers
 
-  - id: jetson
-    name: Jetson Orin Nano
-    short: Jetson
-    model: NVIDIA Jetson Orin Nano
-    specs: Orin SoC · 8 GB · NVMe
-    role: GPU inference, fast tier (7B–14B models)
-    services: [GPU inference (llama.cpp / Ollama)]
+  - id: orin-nx
+    name: Jetson Orin NX 16GB
+    short: NX 16G
+    model: NVIDIA Jetson Orin NX 16GB (Seeed Studio box)
+    specs: 8-core Arm · 16 GB · 128 GB NVMe · JetPack 6.2
+    role: AI services board, the always-on chat model
+    services: [llama.cpp GPU inference (gpt-oss-20b)]
+    kind: seeed
+    tier: gpu
+    uplink: sg108
+
+  - id: orin-nx-8g
+    name: Jetson Orin NX 8GB
+    short: NX 8G
+    model: NVIDIA Jetson Orin NX 8GB (Orin Nano devkit carrier)
+    specs: 6-core Arm · 8 GB · 128 GB NVMe · JetPack 6.2
+    role: Research board for GPU experiments
+    services: [PyTorch (CUDA 12.6), Run metrics and energy logging]
     kind: jetson
     tier: gpu
     uplink: sg108
 
-  - id: seeed
-    name: Seeed Studio
-    short: Seeed
-    model: Seeed Studio AI node
-    specs: 8 GB · NVMe
-    role: GPU inference, paired with the Jetson to split larger models
-    services: [GPU inference (llama.cpp / Ollama)]
-    kind: seeed
+  - id: orin-nano
+    name: Jetson Orin Nano Super
+    short: Orin Nano
+    model: NVIDIA Jetson Orin Nano 8GB Super
+    specs: 6-core Arm · 8 GB · 1 TB NVMe · JetPack 6.2
+    role: Research board for GPU experiments and the OCR bench
+    services: [PyTorch (CUDA 12.6), Docling OCR, Vision models (llama.cpp)]
+    kind: jetson
     tier: gpu
-    uplink: jetson
-    link: usb-c-40g
+    uplink: sg108
 
   - id: pi4-1
     name: Raspberry Pi 4 · 1
     short: Pi 4 · 1
     model: Raspberry Pi 4 Model B
     specs: BCM2711 · 4 GB
-    role: K3s agent
-    services: [K3s agent, Prometheus, Grafana]
+    role: Study node for small-models research
+    services: [k0s (single node)]
     kind: pi4
     tier: pis
     uplink: tsw100
@@ -143,8 +154,8 @@ devices:
     short: Pi 4 · 2
     model: Raspberry Pi 4 Model B
     specs: BCM2711 · 4 GB
-    role: K3s agent
-    services: [K3s agent, Prometheus, Grafana]
+    role: K3s agent for stateless work
+    services: [K3s agent, Log collector]
     kind: pi4
     tier: pis
     uplink: tsw100
@@ -157,8 +168,8 @@ devices:
     short: Pi 4 · 3
     model: Raspberry Pi 4 Model B
     specs: BCM2711 · 4 GB
-    role: K3s agent
-    services: [K3s agent, Prometheus, Grafana]
+    role: K3s agent for stateless work
+    services: [K3s agent, Log collector]
     kind: pi4
     tier: pis
     uplink: tsw100
@@ -171,7 +182,7 @@ devices:
     short: Pi 3 · 1
     model: Raspberry Pi 3
     specs: BCM2837 · 1 GB
-    role: Internal DNS
+    role: Internal DNS and canary for risky changes
     services: [CoreDNS]
     kind: pi3
     tier: pis
@@ -182,8 +193,8 @@ devices:
     short: Pi 3 · 2
     model: Raspberry Pi 3
     specs: BCM2837 · 1 GB
-    role: DNS filtering
-    services: [Pi-hole]
+    role: Spare, not online yet
+    services: []
     kind: pi3
     tier: pis
     uplink: tsw100
@@ -193,7 +204,7 @@ devices:
     short: Pi 3 · 3
     model: Raspberry Pi 3
     specs: BCM2837 · 1 GB
-    role: Spare, ready to swap in
+    role: Spare, not online yet
     services: []
     kind: pi3
     tier: pis
@@ -204,7 +215,7 @@ devices:
     short: Pi Zero
     model: Raspberry Pi Zero W
     specs: BCM2835 · 512 MB
-    role: Edge and sensor node
+    role: Edge and sensor node, not online yet
     services: []
     kind: pi-zero
     tier: pis
@@ -215,8 +226,8 @@ devices:
     short: NAS
     model: QNAP NAS
     specs: Network storage
-    role: Central storage and backups
-    services: [NFS, iSCSI, Backups]
+    role: Central storage and backups, not online yet
+    services: []
     kind: nas
     tier: storage
     uplink: sg108

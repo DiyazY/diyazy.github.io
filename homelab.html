@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Home Lab
-description: "An interactive 3D tour of Diyaz Yakubov's home lab: two NUCs running K3s, a Jetson and Seeed GPU pair for local LLM inference, seven Raspberry Pis and a NAS — what each machine runs and how they connect."
+description: "An interactive 3D tour of Diyaz Yakubov's home lab: two NUCs running K3s, three NVIDIA Jetson boards for local LLM inference and GPU research, seven Raspberry Pis and a NAS — what each machine runs and how they connect."
 ---
 {%- comment -%}
   Everything on this page comes from _data/homelab.yml. The device list below
@@ -36,7 +36,7 @@ description: "An interactive 3D tour of Diyaz Yakubov's home lab: two NUCs runni
     </div>
 
     <h2 class="homelab-section-title">What runs here</h2>
-    {%- assign tier_names = "network:Network|servers:Servers|gpu:GPU inference|pis:Raspberry Pi fleet|storage:Storage|cooling:Cooling" | split: "|" -%}
+    {%- assign tier_names = "network:Network|servers:Servers|gpu:Jetson GPU boards|pis:Raspberry Pi fleet|storage:Storage|cooling:Cooling" | split: "|" -%}
     {%- for pair in tier_names %}
     {%- assign parts = pair | split: ":" -%}
     {%- assign tier_devices = lab.devices | where: "tier", parts[0] -%}

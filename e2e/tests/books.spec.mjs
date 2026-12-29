@@ -78,6 +78,7 @@ async function expectChosen(card, book, e) {
 
 for (const visitor of [
   { locale: 'en-GB', store: 'co.uk', lang: 'en' },
+  { locale: 'en-CA', store: 'ca', lang: 'en' },
   { locale: 'fi-FI', store: null, lang: 'fi' }, // no Amazon marketplace of their own
 ]) {
   test.describe(`a visitor with locale ${visitor.locale}`, () => {
@@ -87,6 +88,8 @@ for (const visitor of [
       if (!multi) throw new Error('_data/books.yml has no featured book with more than one edition');
       const mine = editionFor(multi, visitor);
       if (!mine) throw new Error(`no ${multi.slug} edition for ${visitor.locale}`);
+      // A country with its own edition must not fall back to another country's.
+      if (visitor.store) expect(mine.store).toBe(visitor.store);
       await page.goto('/books.html');
       expect(await page.evaluate(() => navigator.language)).toBe(visitor.locale);
 

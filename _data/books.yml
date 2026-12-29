@@ -86,6 +86,11 @@
           lang: en
           store: co.uk
           cover: hospital-organizer-en-gb.webp
+        - label: Canada
+          title: If I'm in Hospital Tomorrow
+          lang: en
+          store: ca
+          cover: hospital-organizer-en-ca.webp
         - label: Australia
           title: If I'm in Hospital Tomorrow
           lang: en

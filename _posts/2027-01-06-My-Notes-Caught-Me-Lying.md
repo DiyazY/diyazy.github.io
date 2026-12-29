@@ -52,9 +52,9 @@ A few days later I dropped the daily note completely. I had tried to fix it thre
 
 ## Nine months in
 
-![Nine months of an AI-maintained wiki: what went in, what came out, and the week it caught me](/assets/images/posts/2027-01-06-My-Notes-Caught-Me-Lying/img-02.png)
+![What I ticked against what the files said: 9 of 9 deliverables done, 2 of 9 verified; at least 5 of 7 daily notes, 0 found. The wiki behind it: 273 raw notes in, 66 articles, 1,213 working links](/assets/images/posts/2027-01-06-My-Notes-Caught-Me-Lying/img-02.png)
 
-The wiki has 66 articles today, 1,213 working links between them, and a registry of 43 projects with the folder each one lives in. When I start on something, the AI reads the article first, including the options I already rejected. That alone saves me from having the same idea twice.
+The wiki has 66 articles today, 1,213 working links, and a registry of 43 projects with the folder each one lives in. When I start on something, the AI reads the article first, including the options I already rejected. That alone saves me from having the same idea twice.
 
 At the end of December I wanted to write a yearly retro and opened my goals note for 2026. It was empty. The year was still there, in the weekly files, with dates.
 

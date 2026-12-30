@@ -29,6 +29,9 @@ interface WidgetOptions {
   appearance: string;
   callback: (token: string) => void;
   'error-callback': (code: string) => boolean;
+  'before-interactive-callback': () => void;
+  'after-interactive-callback': () => void;
+  'timeout-callback': () => void;
 }
 
 type Win = Window & {
@@ -307,5 +310,107 @@ describe('subscribe form script', () => {
     expect(status().textContent).toBe('The bot check is taking too long. Please try again.');
     expect(button().disabled).toBe(false);
     expect(events).toEqual([{ status: 'failed', reason: 'pending', location: 'post' }]);
+  });
+
+  describe('when the bot check wants a tap from the reader', () => {
+    const CHECKING = "Checking you're not a bot…";
+    const TAP = "Please complete the check above, and I'll send the form.";
+    const DONE = 'Almost done: check your inbox and click the link to confirm.';
+
+    function start() {
+      vi.useFakeTimers();
+      const ts = loadTurnstile();
+      typeEmail('reader@example.com');
+      submit();
+      return { ts, widget: ts.widgets.get('w1')! };
+    }
+
+    it('says so, and does not time out or reset the check while they solve it', async () => {
+      const { ts, widget } = start();
+      vi.advanceTimersByTime(19_000);
+      widget['before-interactive-callback']();
+      expect(status().textContent).toBe(TAP);
+      vi.advanceTimersByTime(10 * 60_000);
+      expect(status().textContent).toBe(TAP);
+      expect(ts.reset).not.toHaveBeenCalled();
+      expect(events).toEqual([]);
+
+      widget['after-interactive-callback']();
+      expect(status().textContent).toBe(CHECKING);
+      answer(200, { ok: true });
+      widget.callback('tok');
+      await vi.waitFor(() => expect(status().textContent).toBe(DONE));
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(events).toEqual([{ status: 'submitted', programmes: false, location: 'post' }]);
+    });
+
+    it('gives up when no token follows the solved check, a full 20 seconds later', () => {
+      const { widget } = start();
+      vi.advanceTimersByTime(15_000);
+      widget['before-interactive-callback']();
+      widget['after-interactive-callback']();
+      vi.advanceTimersByTime(19_999);
+      expect(status().textContent).toBe(CHECKING);
+      vi.advanceTimersByTime(1);
+      expect(status().textContent).toBe('The bot check is taking too long. Please try again.');
+      expect(button().disabled).toBe(false);
+    });
+
+    it('gives the button back as soon as Turnstile gives up on an unsolved check, and the next press asks again', () => {
+      const { ts, widget } = start();
+      widget['before-interactive-callback']();
+      vi.advanceTimersByTime(120_000);
+      widget['timeout-callback'](); // the real order: timeout, then "left interactive mode"
+      widget['after-interactive-callback']();
+      expect(status().textContent).toBe('The bot check is taking too long. Please try again.');
+      expect(button().disabled).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(events).toEqual([{ status: 'failed', reason: 'pending', location: 'post' }]);
+
+      submit();
+      expect(ts.execute).toHaveBeenCalledTimes(2);
+      widget['before-interactive-callback']();
+      expect(status().textContent).toBe(TAP);
+    });
+
+    it('a token that comes before "left interactive mode" is sent, with no time limit started again', async () => {
+      const { widget } = start();
+      widget['before-interactive-callback']();
+      let reply!: (r: Response) => void;
+      fetchMock.mockReturnValueOnce(new Promise<Response>((r) => (reply = r)));
+      widget.callback('tok');
+      widget['after-interactive-callback']();
+      expect(status().textContent).toBe('Sending…');
+      expect(vi.getTimerCount()).toBe(1); // only the request's own limit
+      reply(new Response('{"ok":true}', { status: 200 }));
+      await vi.waitFor(() => expect(status().textContent).toBe(DONE));
+      expect(events).toHaveLength(1);
+    });
+
+    it('a widget error during the check still ends the attempt, and the next one works the same way', () => {
+      const { ts, widget } = start();
+      widget['before-interactive-callback']();
+      widget['error-callback']('300030');
+      expect(status().textContent).toContain("The bot check couldn't start");
+      widget['before-interactive-callback'](); // nobody is waiting: nothing changes
+      widget['after-interactive-callback']();
+      expect(status().textContent).toContain("The bot check couldn't start");
+      expect(vi.getTimerCount()).toBe(0);
+
+      submit();
+      expect(ts.execute).toHaveBeenCalledTimes(2);
+      widget['before-interactive-callback']();
+      expect(status().textContent).toBe(TAP);
+    });
+
+    it('a second attempt after a sent form can ask for a tap too', async () => {
+      const { widget } = start();
+      answer(500, { ok: false, error: 'server' });
+      widget.callback('tok');
+      await vi.waitFor(() => expect(status().textContent).toContain('Something went wrong on my side'));
+      submit();
+      widget['before-interactive-callback']();
+      expect(status().textContent).toBe(TAP);
+    });
   });
 });

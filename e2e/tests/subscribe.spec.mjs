@@ -1,6 +1,6 @@
 // The subscribe form against a Worker answered by the test. Turnstile's
-// api.js is replaced by a stand-in that hands out a token, so nothing leaves
-// the machine. Contract: assets/js/subscribe.js (POST, form-encoded; 200
+// api.js is replaced by a stand-in that hands out a token, at once or after a
+// tap, so nothing leaves the machine. Contract: assets/js/subscribe.js (POST, form-encoded; 200
 // {ok:true} is success, {error: validation|turnstile|rate_limit|server}).
 import { test, expect, expectNoSidewaysScroll } from './fixtures.mjs';
 

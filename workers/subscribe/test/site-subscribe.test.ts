@@ -31,6 +31,7 @@ interface WidgetOptions {
   'error-callback': (code: string) => boolean;
   'before-interactive-callback': () => void;
   'after-interactive-callback': () => void;
+  'timeout-callback': () => void;
 }
 
 type Win = Window & {
@@ -353,6 +354,23 @@ describe('subscribe form script', () => {
       vi.advanceTimersByTime(1);
       expect(status().textContent).toBe('The bot check is taking too long. Please try again.');
       expect(button().disabled).toBe(false);
+    });
+
+    it('gives the button back as soon as Turnstile gives up on an unsolved check, and the next press asks again', () => {
+      const { ts, widget } = start();
+      widget['before-interactive-callback']();
+      vi.advanceTimersByTime(120_000);
+      widget['timeout-callback'](); // the real order: timeout, then "left interactive mode"
+      widget['after-interactive-callback']();
+      expect(status().textContent).toBe('The bot check is taking too long. Please try again.');
+      expect(button().disabled).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(events).toEqual([{ status: 'failed', reason: 'pending', location: 'post' }]);
+
+      submit();
+      expect(ts.execute).toHaveBeenCalledTimes(2);
+      widget['before-interactive-callback']();
+      expect(status().textContent).toBe(TAP);
     });
 
     it('a token that comes before "left interactive mode" is sent, with no time limit started again', async () => {

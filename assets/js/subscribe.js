@@ -15,6 +15,8 @@
   // loading it from this exact URL, so a pinned SRI hash would break the form
   // on their next release (same as the PostHog loader).
   var TURNSTILE_API = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onSubscribeTurnstileLoad';
+  // From the press to a token or a check that needs a tap, and again from the
+  // end of such a check to the token. Never while the reader is solving it.
   var TOKEN_TIMEOUT_MS = 20000;
   var REQUEST_TIMEOUT_MS = 20000;
   var LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -79,8 +81,8 @@
         callback: function (token) {
           if (form._pending) send(form, token);
         },
-        // The check wants a tap from the reader: no time limit while they are at
-        // it (Turnstile renews an unsolved check itself).
+        // The check wants a tap from the reader: no time limit of ours while they
+        // are at it. Turnstile has its own, see timeout-callback.
         'before-interactive-callback': function () {
           if (!form._pending || form._sending) return;
           clearTimeout(form._tokenTimer);
@@ -90,6 +92,12 @@
           if (!form._pending || form._sending) return; // the token may come first
           setStatus(form, 'busy', MESSAGES.checking);
           startTokenTimer(form);
+        },
+        // Turnstile gives up on an unsolved check after about 2 minutes, takes it
+        // away and, with execution: 'execute', doesn't start a new one. It then
+        // also calls after-interactive-callback, with nobody waiting any more.
+        'timeout-callback': function () {
+          if (form._pending && !form._sending) fail(form, 'pending');
         },
         'error-callback': function (code) {
           // Without this, a misconfigured widget (e.g. hostname not allowed)

@@ -445,6 +445,12 @@ if [ -f "$BOOKS_DATA" ] && [ -f "$SITE/books.html" ] && [ -f "$SITE/llms.txt" ];
         end
       end
 
+      # Chips: books.js opens on the edition for the country of the reader, so an
+      # edition without one could never be chosen for anybody.
+      html.scan(/<button[^>]*class="edition-chip"[^>]*>/) do |chip|
+        errs << "edition chip #{chip[/data-label="([^"]*)"/, 1]} has no country code" unless chip =~ /data-country="[A-Z]{2}"/
+      end
+
       # Links: buy anchors, chip targets and the author-store link.
       stores = %w[com de co.uk se fr it es nl pl ca com.au co.jp com.br com.mx in].map { |s| Regexp.escape(s) }.join("|")
       ok = %r{\Ahttps://www\.amazon\.(#{stores})/(dp/[A-Z0-9]{10}|stores/[^/"]+/author/[A-Z0-9]+|s\?k=[^+&].*)\z}

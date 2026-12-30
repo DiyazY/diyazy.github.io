@@ -155,6 +155,7 @@ expect_books_fail "broken JSON-LD" books.html 's.sub!(%q("@type": "ItemList",), 
 expect_books_fail "no ItemList" books.html 's.sub!(%q("@type": "ItemList"), %q("@type": "Thing"))' "no ItemList block"
 expect_books_fail "empty ItemList" books.html 's.sub!(%r{("itemListElement": \[).*(\]\s*\}\s*</script>)}m) { "#{$1}#{$2}" }' "ItemList is empty"
 expect_books_fail "edition without name" books.html 's.sub!(%q("name": "Var finns allt?"), %q("name": ""))' "a JSON-LD edition of If I'm in Hospital Tomorrow has no name"
+expect_books_fail "edition without country" books.html 's.sub!(%q(data-country="GB"), %q(data-country=""))' "edition chip UK has no country code"
 expect_books_fail "price not a number" books.html 's.sub!(%q("price": "16.99"), %q("price": "16,99 kr"))' "is not a number"
 expect_books_fail "currency not ISO" books.html 's.sub!(%q("priceCurrency": "EUR"), %q("priceCurrency": "€"))' "is not ISO 4217"
 expect_books_fail "edition cover missing" books.html "rm:assets/images/books/hospital-organizer-fi-fi.webp" "cover assets/images/books/hospital-organizer-fi-fi.webp missing"

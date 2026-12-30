@@ -155,4 +155,19 @@ test.describe('table of contents', () => {
     await expect(page.locator(`h2[id="${href.slice(1)}"]`)).toBeInViewport();
     await expectNoSidewaysScroll(page);
   });
+
+  test('the toggle is named and folds the list from the keyboard', async ({ page }) => {
+    await page.goto(postWithMarkupInHeading());
+    const toggle = page.locator('.toc').getByRole('button', { name: 'Contents', exact: true });
+    const list = page.locator('.toc-list');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    await toggle.press('Enter');
+    await expect(list).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(list).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expectNoSidewaysScroll(page);
+  });
 });

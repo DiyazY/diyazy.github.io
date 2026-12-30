@@ -446,9 +446,10 @@ if [ -f "$BOOKS_DATA" ] && [ -f "$SITE/books.html" ] && [ -f "$SITE/llms.txt" ];
       end
 
       # Chips: books.js opens on the edition for the country of the reader, so an
-      # edition without one could never be chosen for anybody.
+      # edition without one could never be chosen for anybody. Nor could one with
+      # UK: browsers report the ISO code, GB.
       html.scan(/<button[^>]*class="edition-chip"[^>]*>/) do |chip|
-        errs << "edition chip #{chip[/data-label="([^"]*)"/, 1]} has no country code" unless chip =~ /data-country="[A-Z]{2}"/
+        errs << "edition chip #{chip[/data-label="([^"]*)"/, 1]} has no country code (ISO 3166, so GB and not UK)" unless chip =~ /data-country="(?!UK)[A-Z]{2}"/
       end
 
       # Links: buy anchors, chip targets and the author-store link.

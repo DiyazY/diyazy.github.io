@@ -22,6 +22,7 @@
   var MESSAGES = {
     ok: 'Almost done: check your inbox and click the link to confirm.',
     checking: "Checking you're not a bot…",
+    interactive: "Please complete the check above, and I'll send the form.",
     sending: 'Sending…',
     validation: "That email address doesn't look right.",
     turnstile: "Couldn't verify you're human. Please try again.",
@@ -78,6 +79,18 @@
         callback: function (token) {
           if (form._pending) send(form, token);
         },
+        // The check wants a tap from the reader: no time limit while they are at
+        // it (Turnstile renews an unsolved check itself).
+        'before-interactive-callback': function () {
+          if (!form._pending || form._sending) return;
+          clearTimeout(form._tokenTimer);
+          setStatus(form, 'busy', MESSAGES.interactive);
+        },
+        'after-interactive-callback': function () {
+          if (!form._pending || form._sending) return; // the token may come first
+          setStatus(form, 'busy', MESSAGES.checking);
+          startTokenTimer(form);
+        },
         'error-callback': function (code) {
           // Without this, a misconfigured widget (e.g. hostname not allowed)
           // would leave the reader on "checking" until the timeout.
@@ -129,6 +142,13 @@
     }
   }
 
+  function startTokenTimer(form) {
+    clearTimeout(form._tokenTimer);
+    form._tokenTimer = setTimeout(function () {
+      if (form._pending) fail(form, 'pending');
+    }, TOKEN_TIMEOUT_MS);
+  }
+
   function begin(form) {
     form._pending = true;
     form.querySelector('button[type="submit"]').disabled = true;
@@ -136,6 +156,7 @@
 
   function end(form) {
     form._pending = false;
+    form._sending = false;
     clearTimeout(form._tokenTimer);
     form.querySelector('button[type="submit"]').disabled = false;
     if (turnstileState === 'ready' && form._widgetId != null) window.turnstile.reset(form._widgetId);
@@ -172,15 +193,14 @@
 
     begin(form);
     setStatus(form, 'busy', MESSAGES.checking);
-    form._tokenTimer = setTimeout(function () {
-      if (form._pending) fail(form, 'pending');
-    }, TOKEN_TIMEOUT_MS);
+    startTokenTimer(form);
     loadTurnstile();
     // Not ready yet: onSubscribeTurnstileLoad executes pending forms.
     if (turnstileState === 'ready') window.turnstile.execute(form._widgetId);
   }
 
   function send(form, token) {
+    form._sending = true;
     clearTimeout(form._tokenTimer);
     setStatus(form, 'busy', MESSAGES.sending);
     var programmes = form.elements.programmes.checked;

@@ -69,7 +69,7 @@ description: "Books by Diyaz Yakubov on Amazon — a large-print family informat
             {%- capture e_price %}{% include book-price.html edition=e %}{% endcapture %}
             <button type="button" class="edition-chip" lang="{{ e.lang }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
                     data-url="{{ e_url }}" data-title="{{ e.title | escape }}" data-label="{{ e.label | escape }}"
-                    data-store="{{ e.store }}" data-price="{{ e_price }}" data-lang="{{ e.lang }}"
+                    data-store="{{ e.store }}" data-price="{{ e_price }}" data-lang="{{ e.lang }}" data-country="{{ e.country }}"
                     data-asin="{% if e.asin and e.asin != "" %}true{% else %}false{% endif %}"
                     data-cover="{{ site.baseurl }}/assets/images/books/{{ e.cover | default: book.cover }}">{{ e.label }}</button>
             {%- endfor %}
@@ -200,4 +200,4 @@ description: "Books by Diyaz Yakubov on Amazon — a large-print family informat
 }
 </script>
 
-<script src="{{ site.baseurl }}/assets/js/books.js" defer></script>
+<script type="module" src="{{ site.baseurl }}/assets/js/books.js"></script>

@@ -29,7 +29,9 @@
 #                too, tagline, cta, bg, fg, accent). The slide shows the first
 #                edition's cover (else the book's) in place of a logo and links
 #                to the book's card on books.html.
-#   editions     required, at least one. The first is the default.
+#   editions     required, at least one. The first is the default; a reader
+#                whose browser language names another edition's country opens
+#                on that one (assets/js/book-edition.js).
 #
 # Per edition:
 #   label     chip text ("US", "Suomi", ...), marked up in the edition's `lang`
@@ -38,6 +40,9 @@
 #   store     required. Amazon marketplace suffix: com, de, co.uk, se, fr, it,
 #             es, nl, pl, ca, com.au, co.jp, com.br, com.mx, in (check-build.sh
 #             rejects anything else).
+#   country   required when the book has more than one edition. ISO 3166 code of
+#             the country the edition is written for (US, GB, FI), which is not
+#             always the store's country: the Finland editions sell on amazon.de.
 #   asin      the listing's ASIN (KDP > Bookshelf). With it the buy button goes
 #             straight to amazon.<store>/dp/<asin>. Without it (or when it is
 #             "") the button goes to the author store (amazon.com) or a title +
@@ -78,6 +83,7 @@
           title: If I'm in the Hospital Tomorrow
           lang: en
           store: com
+          country: US
           price: "16.99"
           currency: USD
           cover: hospital-organizer-en-us.webp
@@ -85,21 +91,25 @@
           title: If I'm in Hospital Tomorrow
           lang: en
           store: co.uk
+          country: GB
           cover: hospital-organizer-en-gb.webp
         - label: Canada
           title: If I'm in Hospital Tomorrow
           lang: en
           store: ca
+          country: CA
           cover: hospital-organizer-en-ca.webp
         - label: Australia
           title: If I'm in Hospital Tomorrow
           lang: en
           store: com.au
+          country: AU
           cover: hospital-organizer-en-au.webp
         - label: Finland (English)
           title: If I'm in Hospital Tomorrow
           lang: en
           store: de
+          country: FI
           price: "16.99"
           currency: EUR
           cover: hospital-organizer-en-fi.webp
@@ -107,6 +117,7 @@
           title: Missä kaikki on?
           lang: fi
           store: de
+          country: FI
           price: "16.99"
           currency: EUR
           cover: hospital-organizer-fi-fi.webp
@@ -114,6 +125,7 @@
           title: Var finns allt?
           lang: sv
           store: de
+          country: FI
           price: "16.99"
           currency: EUR
           cover: hospital-organizer-sv-fi.webp

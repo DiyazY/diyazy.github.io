@@ -4,8 +4,8 @@ import { test, expect, expectNoSidewaysScroll } from './fixtures.mjs';
 
 // Expectations come from _data/books.yml and _config.yml (parsed with the Ruby
 // that builds the site), so an edited price, title or edition doesn't break
-// these tests. The page renders the first edition as the default and never
-// picks one by the browser's locale: the visitor picks it with the chips.
+// these tests. The page opens on the edition for the visitor's country, else on
+// the first one; the chips change it.
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 function readYaml(rel) {
   const json = execFileSync('ruby', ['-ryaml', '-rjson', '-rdate', '-e',
@@ -49,18 +49,12 @@ function expectHref(href, e) {
 const featured = SHELVES.filter((s) => s.layout === 'featured').flatMap((s) => s.items);
 const multi = featured.find((b) => b.editions.length > 1);
 
-// The edition a visitor from that locale would pick: one sold on their
-// marketplace (when they have one), else one in their language.
-function editionFor(book, { store, lang }) {
-  return book.editions.find((e) => e.store === store) ?? book.editions.find((e) => e.lang === lang);
-}
-
 async function expectChosen(card, book, e) {
   const btn = card.locator('a.book-buy-btn');
-  expectHref(await btn.getAttribute('href'), e);
-  await expect(btn).toHaveAttribute('target', '_blank');
   // analytics.js reads these for book_clicked
   await expect(btn).toHaveAttribute('data-edition', e.label);
+  expectHref(await btn.getAttribute('href'), e);
+  await expect(btn).toHaveAttribute('target', '_blank');
   await expect(btn).toHaveAttribute('data-store', e.store);
   await expect(btn).toHaveAttribute('data-asin', String(hasAsin(e)));
   await expect(card.locator('[data-book-store]')).toHaveText(e.store);
@@ -76,30 +70,36 @@ async function expectChosen(card, book, e) {
   await expect(card.getByRole('button', { name: e.label, exact: true })).toHaveAttribute('aria-pressed', 'true');
 }
 
-for (const visitor of [
-  { locale: 'en-GB', store: 'co.uk', lang: 'en' },
-  { locale: 'en-CA', store: 'ca', lang: 'en' },
-  { locale: 'fi-FI', store: null, lang: 'fi' }, // no Amazon marketplace of their own
+// Editions by label, so a wrong country in books.yml fails here too.
+for (const [locale, label] of [
+  ['en-GB', 'UK'],
+  ['en-CA', 'Canada'],
+  ['en-AU', 'Australia'],
+  ['fi-FI', 'Suomi'],
+  ['sv-FI', 'Svenska (Finland)'],
+  ['en-FI', 'Finland (English)'],
+  ['en-US', 'US'],
+  ['sv-SE', 'US'], // no edition for Sweden: the default, not the one for Finland
 ]) {
-  test.describe(`a visitor with locale ${visitor.locale}`, () => {
-    test.use({ locale: visitor.locale });
+  test.describe(`a visitor with locale ${locale}`, () => {
+    test.use({ locale });
 
-    test('gets the first edition whatever the locale, and can pick another with a chip', async ({ page }) => {
+    test(`gets the ${label} edition first, and can pick another with a chip`, async ({ page }) => {
       if (!multi) throw new Error('_data/books.yml has no featured book with more than one edition');
-      const mine = editionFor(multi, visitor);
-      if (!mine) throw new Error(`no ${multi.slug} edition for ${visitor.locale}`);
-      // A country with its own edition must not fall back to another country's.
-      if (visitor.store) expect(mine.store).toBe(visitor.store);
+      const mine = multi.editions.find((e) => e.label === label);
+      if (!mine) throw new Error(`no ${multi.slug} edition labelled ${label}`);
       await page.goto('/books.html');
-      expect(await page.evaluate(() => navigator.language)).toBe(visitor.locale);
+      expect(await page.evaluate(() => navigator.language)).toBe(locale);
 
       const card = page.locator(`#${multi.slug}`);
       await expect(card.locator('.edition-chooser')).toBeVisible();
       await expect(card.locator('.edition-list')).toBeHidden();
-      await expectChosen(card, multi, multi.editions[0]);
-
-      await card.getByRole('button', { name: mine.label, exact: true }).click();
       await expectChosen(card, multi, mine);
+      await expect(card.locator('.edition-chip[aria-pressed="true"]')).toHaveCount(1);
+
+      const other = multi.editions.find((e) => e !== mine);
+      await card.getByRole('button', { name: other.label, exact: true }).click();
+      await expectChosen(card, multi, other);
       await expect(card.locator('.edition-chip[aria-pressed="true"]')).toHaveCount(1);
       await expectNoSidewaysScroll(page);
     });

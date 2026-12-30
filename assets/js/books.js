@@ -1,11 +1,15 @@
 // Edition chooser on /books.html. Each featured book renders, server-side, a
 // plain list of every edition as links (.edition-list). This script swaps that
 // list for one "Buy" button, plus edition chips when a book has more than one
-// edition: picking a chip changes the cover, title, price, store and link.
+// edition: picking a chip changes the cover, title, price, store and link. The
+// page opens on the edition for the reader's country (book-edition.js), else on
+// the first one.
 // Without JS the list stays and nothing is lost.
 //
 // The buy button keeps data-edition / data-store / data-asin in step with the
 // chosen chip, because assets/js/analytics.js reads them for book_clicked.
+import { editionFor } from './book-edition.js';
+
 (function () {
   'use strict';
 
@@ -49,6 +53,13 @@
         cover.alt = 'Cover of ' + d.title;
       }
     }
+
+    var editions = Array.prototype.map.call(chips, function (chip) {
+      return { country: chip.dataset.country, lang: chip.dataset.lang };
+    });
+    // The first edition is already on the page: leave it alone when it fits.
+    var mine = editionFor(editions, navigator.languages);
+    if (mine > 0) pick(chips[mine]);
 
     chooser.addEventListener('click', function (e) {
       var chip = e.target.closest && e.target.closest('.edition-chip');

@@ -25,6 +25,7 @@ JEKYLL_ENV=production bundle exec jekyll build --trace --strict_front_matter
 node --test '.github/scripts/homelab-test/*.test.mjs'
 node --test '.github/scripts/contrast-test/*.test.mjs'
 node --test '.github/scripts/blog-tags-test/*.test.mjs'
+node --test '.github/scripts/books-test/*.test.mjs'
 node --test '.github/scripts/theme-test/*.test.mjs'
 node --test '.github/scripts/shortcuts-test/*.test.mjs'
 node --test '.github/scripts/search-test/*.test.mjs'

@@ -3,9 +3,9 @@
 {% if headings.size > 2 %}
 <nav class="toc" aria-label="Table of Contents">
     <div class="toc-header">
-        <span class="toc-title">Contents</span>
-        <button class="toc-toggle" aria-expanded="true" aria-controls="toc-list">
-            <svg class="toc-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <span class="toc-title" id="toc-title">Contents</span>
+        <button type="button" class="toc-toggle" aria-expanded="true" aria-controls="toc-list" aria-labelledby="toc-title">
+            <svg class="toc-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
         </button>

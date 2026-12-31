@@ -42,6 +42,10 @@ Subscribe Worker (Node 24), from `workers/subscribe/`:
 npm ci && npm run typecheck && npm test && npm run build:check
 ```
 
+`package.json` has an `overrides` entry that sets miniflare's `ws` to
+`^8.23.4`, because miniflare pins an older ws with known advisories. Remove
+it when miniflare depends on ws 8.23.4 or later.
+
 Browser end-to-end tests (Playwright, Chromium, 390 px and 1280 px) run
 against the built `_site` from a local static server, with every outside host
 blocked; CI: `.github/workflows/browser-test.yml`. From
